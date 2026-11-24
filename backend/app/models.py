@@ -1,8 +1,8 @@
 import uuid
 
-from sqlalchemy import String, text
+from sqlalchemy import Float, SmallInteger, String, Text, ForeignKey, text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -21,9 +21,18 @@ class Ptaky(Base):
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
-        server_default=text("gen_random_uuid()")
+        server_default=text("gen_random_uuid()"),
     )
-    nazev_cz: Mapped[str] = mapped_column(String(100), unique=True)
+    typ_ptaka_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("typy_ptaku.id"))
+    nazev_cz: Mapped[str] = mapped_column(String(150), unique=True)
+    nazev_lat: Mapped[str] = mapped_column(String(150), unique=True)
+    jak_poznat: Mapped[str] = mapped_column(Text)
+    rozsireni: Mapped[str] = mapped_column(Text)
+    potrava: Mapped[str] = mapped_column(Text)
+    hnizdi_od_mesic: Mapped[int] = mapped_column(SmallInteger)
+    hnizdi_do_mesic: Mapped[int] = mapped_column(SmallInteger)
+
+    typ_ptaka: Mapped["TypyPtaku"] = relationship()
 
 class Lokality(Base):
     __tablename__ = "lokality"
@@ -31,6 +40,10 @@ class Lokality(Base):
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
-        server_default=text("get_random_uuid()")
+        server_default=text("gen_random_uuid()"),
     )
-    nazev: Mapped[str] = mapped_column(String(100), unique=True)
+    nazev: Mapped[str] = mapped_column(String(150))
+    okres: Mapped[str] = mapped_column(String(100))
+    gps_lat: Mapped[float | None] = mapped_column(Float)
+    gps_lon: Mapped[float | None] = mapped_column(Float)
+    typ_biotopu: Mapped[str] = mapped_column(String(100))

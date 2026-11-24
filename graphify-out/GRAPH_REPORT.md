@@ -1,125 +1,125 @@
-# Graph Report - Ornio  (2026-10-27)
+# Graph Report - Ornio  (2026-11-23)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- Corpus is ~10,939 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 152 nodes · 259 edges · 15 communities (12 shown, 3 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.85)
+- 237 nodes · 442 edges · 15 communities (11 shown, 4 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
-## Graph Freshness
-- Built from commit: `15e2aa29`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
-- Run `graphify update .` after code changes (no API cost).
-
 ## Community Hubs (Navigation)
-- api/index.ts
-- compilerOptions
-- Sidebar.tsx
-- compilerOptions
-- dependencies
-- ZapisnikPage.tsx
-- eslint.config.js
-- package.json
-- vite.config.ts
-- devDependencies
-- scripts
-- PtakPage.tsx
-- tsconfig.json
-- eslint-plugin-react-refresh
-- typescript-eslint
+- Frontend Dependencies
+- Backend Runtime
+- Frontend Components
+- API Operations
+- Mock Data Models
+- App TypeScript Config
+- Node TypeScript Config
+- Backend Dependencies
+- Branding and Assets
+- Frontend Scripts
+- Project Guidance
+- TypeScript Project Config
+- Social Icons
+- Ornio Overview
 
 ## God Nodes (most connected - your core abstractions)
 1. `compilerOptions` - 18 edges
 2. `compilerOptions` - 15 edges
-3. `react-router-dom` - 10 edges
-4. `lucide-react` - 8 edges
-5. `@tanstack/react-query` - 8 edges
-6. `zpozdeni()` - 6 edges
-7. `Sidebar()` - 6 edges
-8. `App()` - 5 edges
-9. `scripts` - 5 edges
-10. `Ptaka` - 4 edges
+3. `react-router-dom` - 12 edges
+4. `latency()` - 11 edges
+5. `lucide-react` - 10 edges
+6. `@tanstack/react-query` - 9 edges
+7. `getZapisnik()` - 9 edges
+8. `getPtaky()` - 8 edges
+9. `ZapisnikForm()` - 8 edges
+10. `ZapisnikPage()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ZapisnikList()` --indirect_call--> `getZapisniky()`  [INFERRED]
-  frontend/src/components/ZapisnikList.tsx → frontend/src/api/index.ts
-- `AppLayout()` --calls--> `Sidebar()`  [EXTRACTED]
-  frontend/src/layout/AppLayout.tsx → frontend/src/layout/Sidebar.tsx
-- `DruhPage()` --calls--> `getDruh()`  [EXTRACTED]
-  frontend/src/pages/PtakPage.tsx → frontend/src/api/index.ts
-- `DruhSearch()` --calls--> `getDruhy()`  [EXTRACTED]
-  frontend/src/components/DruhSearch.tsx → frontend/src/api/index.ts
-- `HnizdiciWidget()` --calls--> `getHnizdiciDruhy()`  [EXTRACTED]
-  frontend/src/components/HnizdiciWidget.tsx → frontend/src/api/index.ts
+- `Frontend HTML Application Shell` --semantically_similar_to--> `React Logo Asset`  [INFERRED] [semantically similar]
+  frontend/index.html → frontend/src/assets/react.svg
+- `Graphify Repository Guidance` --conceptually_related_to--> `React TypeScript Vite Template`  [INFERRED]
+  .github/copilot-instructions.md → frontend/README.md
+- `Frontend HTML Application Shell` --references--> `Vite Brand Favicon`  [EXTRACTED]
+  frontend/index.html → frontend/public/favicon.svg
+- `Dark Purple Layered Hero Visual` --semantically_similar_to--> `Vite Brand Favicon`  [INFERRED] [semantically similar]
+  frontend/src/assets/hero.png → frontend/public/favicon.svg
+- `React Logo Asset` --semantically_similar_to--> `Vite Logo Asset`  [INFERRED] [semantically similar]
+  frontend/src/assets/react.svg → frontend/src/assets/vite.svg
 
 ## Import Cycles
 - None detected.
 
-## Communities (15 total, 3 thin omitted)
+## Hyperedges (group relationships)
+- **Frontend Vite Toolchain** — frontend_readme_react, frontend_readme_vite_react_plugin, frontend_index_app_shell, frontend_src_assets_vite_vite_logo [INFERRED 0.85]
+- **Python Backend API Stack** — backend_requirements_backend_stack, backend_requirements_fastapi, backend_requirements_uvicorn, backend_requirements_pydantic, backend_requirements_sqlalchemy, backend_requirements_psycopg [EXTRACTED 1.00]
 
-### Community 0 - "api/index.ts"
-Cohesion: 0.16
-Nodes (20): DRUH, druhy, LOK, lokality, spatreni, TYP, typyPtaku, USER_ID (+12 more)
+## Communities (15 total, 4 thin omitted)
 
-### Community 1 - "compilerOptions"
+### Community 0 - "Frontend Dependencies"
+Cohesion: 0.07
+Nodes (41): dependencies, lucide-react@^1.72.0, react-dom@^19.3.1, react-router-dom@^7.18.5, tailwind@^4.0.0, tailwindcss@^4.3.5, @tailwindcss/vite@^4.3.5, @tanstack/react-query@^5.107.1 (+33 more)
+
+### Community 1 - "Backend Runtime"
+Cohesion: 0.10
+Nodes (13): Settings, Base, get_db(), default_health(), health(), health_db(), Lokality, Ptaky (+5 more)
+
+### Community 2 - "Frontend Components"
+Cohesion: 0.14
+Nodes (20): react@^19.3.1, getHnizdiciPtak(), getPtak(), getZapisniky(), App(), DruhSearch(), HnizdiciWidget(), ZapisnikList() (+12 more)
+
+### Community 3 - "API Operations"
+Cohesion: 0.17
+Nodes (25): addSpatreni(), createZapisnik(), deleteZapisnik(), getLokality(), getPtaky(), getZapisnik(), latency(), ulozSpatreni() (+17 more)
+
+### Community 4 - "Mock Data Models"
+Cohesion: 0.15
+Nodes (23): LOK, lokality, PTAK, ptaky, spatreni, TYP, typyPtaku, USER_ID (+15 more)
+
+### Community 5 - "App TypeScript Config"
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowArbitraryExtensions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection (+11 more)
 
-### Community 2 - "Sidebar.tsx"
-Cohesion: 0.24
-Nodes (10): getDruhy(), getHnizdiciDruhy(), getZapisniky(), zpozdeni(), DruhSearch(), HnizdiciWidget(), ZapisnikList(), Sidebar() (+2 more)
-
-### Community 3 - "compilerOptions"
+### Community 6 - "Node TypeScript Config"
 Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
-### Community 4 - "dependencies"
-Cohesion: 0.16
-Nodes (12): dependencies, lucide-react@^1.61.0, react@^19.3.1, react-dom@^19.3.1, react-router-dom@^7.18.4, tailwindcss@^4.3.3, @tanstack/react-query@^5.104.5, queryClient (+4 more)
-
-### Community 5 - "ZapisnikPage.tsx"
-Cohesion: 0.26
-Nodes (7): getZapisnik(), App(), AppLayout(), Prazdno(), viditelnostText, ZapisnikPage(), Viditelnost
-
-### Community 6 - "eslint.config.js"
-Cohesion: 0.22
-Nodes (8): eslint@^10.13.0, @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, globals@^17.13.0, eslint, @eslint/js, eslint-plugin-react-hooks, globals
-
-### Community 7 - "package.json"
+### Community 7 - "Backend Dependencies"
 Cohesion: 0.29
-Nodes (6): @types/react@^19.3.0, name, private, type, version, @types/react
+Nodes (6): FastAPI, OpenTelemetry, psycopg, Pydantic, SQLAlchemy, Uvicorn
 
-### Community 8 - "vite.config.ts"
-Cohesion: 0.29
-Nodes (6): @tailwindcss/vite@^4.3.3, vite@^8.3.4, @vitejs/plugin-react@^6.1.2, @tailwindcss/vite, vite, @vitejs/plugin-react
+### Community 8 - "Branding and Assets"
+Cohesion: 0.33
+Nodes (7): Frontend HTML Application Shell, React Root Mount Point, Fraunces and Inter Typography, Vite Brand Favicon, Dark Purple Layered Hero Visual, React Logo Asset, Vite Logo Asset
 
-### Community 9 - "devDependencies"
-Cohesion: 0.29
-Nodes (7): devDependencies, @types/node@^24.19.2, @types/react-dom@^19.3.0, typescript@~6.0.3, @types/node, @types/react-dom, typescript
-
-### Community 10 - "scripts"
+### Community 9 - "Frontend Scripts"
 Cohesion: 0.40
 Nodes (5): scripts, build, dev, lint, preview
 
-### Community 11 - "PtakPage.tsx"
-Cohesion: 0.60
-Nodes (4): getDruh(), Blok(), DruhPage(), mesice
+### Community 10 - "Project Guidance"
+Cohesion: 0.40
+Nodes (3): React TypeScript Vite Template, React Compiler, Vite React Plugin
 
 ## Knowledge Gaps
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 isolated node(s):** `Ornio`, `psycopg`, `Pydantic`, `Uvicorn`, `OpenTelemetry` (+6 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 80 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react-router-dom` connect `Sidebar.tsx` to `PtakPage.tsx`, `dependencies`, `ZapisnikPage.tsx`, `package.json`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
-- **Should `compilerOptions` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `@tanstack/react-query` connect `dependencies` to `Sidebar.tsx`, `PtakPage.tsx`, `ZapisnikPage.tsx`, `package.json`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
-- **Should `compilerOptions` be split into smaller, more focused modules?**
-  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `Sidebar.tsx` to `PtakPage.tsx`, `dependencies`, `ZapisnikPage.tsx`, `package.json`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+- **Why does `react-router-dom` connect `Frontend Components` to `Frontend Dependencies`, `API Operations`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **What connects `Ornio`, `psycopg`, `Pydantic` to the rest of the system?**
+  _11 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Frontend Dependencies` be split into smaller, more focused modules?**
+  _Cohesion score 0.06976744186046512 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `Frontend Components` to `Frontend Dependencies`, `API Operations`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Should `Backend Runtime` be split into smaller, more focused modules?**
+  _Cohesion score 0.09581646423751687 - nodes in this community are weakly interconnected._
+- **Why does `@tanstack/react-query` connect `Frontend Components` to `Frontend Dependencies`, `API Operations`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Should `Frontend Components` be split into smaller, more focused modules?**
+  _Cohesion score 0.14112903225806453 - nodes in this community are weakly interconnected._
