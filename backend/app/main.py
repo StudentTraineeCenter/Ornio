@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import get_db
-from app.routers import typy_ptaku, ptaky
+from app.routers import typy_ptaku, ptaky, auth, lokality, zapisniky
 
 app = FastAPI(title="Ornio API")
 
@@ -32,3 +32,9 @@ def health_db(db: Session = Depends(get_db)):
 app.include_router(typy_ptaku.router)
 
 app.include_router(ptaky.router)
+
+app.include_router(auth.router)
+
+app.include_router(lokality.router)
+
+app.include_router(zapisniky.router)
