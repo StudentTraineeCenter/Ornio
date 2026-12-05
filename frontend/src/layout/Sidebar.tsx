@@ -1,5 +1,8 @@
 import { Plus } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { clearToken } from '../api/client'
+import { useMe } from '../auth/useMe'
 import DruhSearch from '../components/DruhSearch'
 import HnizdiciWidget from '../components/HnizdiciWidget'
 import ZapisnikList from '../components/ZapisnikList'
@@ -7,6 +10,15 @@ import ZapisnikList from '../components/ZapisnikList'
 export default function Sidebar() {
   const { pathname } = useLocation()
   const jeEncyklopedie = pathname.startsWith('/encyklopedie')
+  const { data: user } = useMe()
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+
+  const odhlasit = () => {
+    clearToken()
+    qc.clear()
+    navigate('/prihlaseni')
+  }
 
   return (
     <>
@@ -31,6 +43,20 @@ export default function Sidebar() {
           <HnizdiciWidget />
         </>
       )}
+      <div className="flex items-center justify-between border-t border-line p-3 text-sm">
+        {user ? (
+          <>
+            <span className="truncate font-medium">{user.username}</span>
+            <button onClick={odhlasit} className="text-fern hover:underline">
+              Odhlásit
+            </button>
+          </>
+        ) : (
+          <Link to="/prihlaseni" className="text-fern hover:underline">
+            Přihlásit se
+          </Link>
+        )}
+      </div>
     </>
   )
 }
