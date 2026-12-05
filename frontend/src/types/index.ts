@@ -85,3 +85,10 @@ export interface ZapisnikInput{
   viditelnost: Viditelnost
   spatreni: SpatreniInput[]
 }
+
+export interface Uzivatel {
+  id: UUID
+  username: string
+  email: string
+  created_at: string
+}
