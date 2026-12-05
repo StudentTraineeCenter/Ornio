@@ -1,6 +1,15 @@
 import uuid
 
-from sqlalchemy import Float, SmallInteger, String, Text, ForeignKey, DateTime, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    SmallInteger,
+    String,
+    Text,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime
@@ -63,3 +72,55 @@ class Users(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+
+class Zapisnik(Base):
+    __tablename__ = "zapisniky"
+    __table_args__ = (
+        CheckConstraint("viditelnost IN ('soukromy', 'pratele', 'verejny')"),
+        CheckConstraint("cas_do >= cas_od"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()"),
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    lokalita_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("lokality.id"))
+    nazev: Mapped[str] = mapped_column(String(200))
+    cas_od: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cas_do: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    poznamky: Mapped[str] = mapped_column(Text, server_default=text("''"))
+    viditelnost: Mapped[str] = mapped_column(
+        String(10), server_default=text("'soukromy'")
+    )
+
+    user: Mapped["Users"] = relationship()
+    lokalita: Mapped["Lokality"] = relationship()
+    spatreni: Mapped[list["ZapisnikPtaky"]] = relationship(
+        back_populates="zapisnik", cascade="all, delete-orphan"
+    )
+
+
+class ZapisnikPtaky(Base):
+    __tablename__ = "zapisnik_ptaky"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()"),
+    )
+    zapisnik_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("zapisniky.id", ondelete="CASCADE")
+    )
+    ptak_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("ptaky.id"))
+    chovani: Mapped[str] = mapped_column(
+        String(100), server_default=text("''")
+    )
+    cas_pozorovani: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    poznamka: Mapped[str] = mapped_column(Text, server_default=text("''"))
+
+    zapisnik: Mapped["Zapisnik"] = relationship(back_populates="spatreni")
+    ptak: Mapped["Ptaky"] = relationship()

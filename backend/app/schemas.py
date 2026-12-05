@@ -1,7 +1,8 @@
 import uuid
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import DateTime
+from datetime import datetime
+from typing import Literal
 
 
 class TypyPtakuOut(BaseModel):
@@ -52,3 +53,60 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class LokalitaOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    nazev: str
+    okres: str
+    gps_lat: float | None
+    gps_lon: float | None
+    typ_biotopu: str
+
+
+class ZapisnikOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    user_id: uuid.UUID
+    lokalita_id: uuid.UUID
+    nazev: str
+    cas_od: datetime
+    cas_do: datetime
+    poznamky: str
+    viditelnost: str
+
+
+class ZapisnikSeznamOut(ZapisnikOut):
+    lokalita: LokalitaOut
+
+class SpatreniOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    zapisnik_id: uuid.UUID
+    ptak_id: uuid.UUID
+    chovani: str
+    cas_pozorovani: datetime
+    poznamka: str
+    ptak: PtakyOut
+
+class ZapisnikDetailOut(ZapisnikSeznamOut):
+    spatreni: list[SpatreniOut]
+
+class SpatreniCreate(BaseModel):
+    ptak_id: uuid.UUID
+    chovani: str = ""
+    cas_pozorovani: datetime
+    poznamka: str = ""
+
+
+class ZapisnikCreate(BaseModel):
+    nazev: str = Field(min_length=1, max_length=200)
+    lokalita_id: uuid.UUID
+    cas_od: datetime
+    cas_do: datetime
+    poznamky: str = ""
+    viditelnost: Literal["soukromy", "pratele", "verejny"] = "soukromy"
+    spatreni: list[SpatreniCreate] = []

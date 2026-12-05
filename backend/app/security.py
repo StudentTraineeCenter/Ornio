@@ -7,7 +7,7 @@ from fastapi.security import OAuth2PasswordBearer
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
-from app.config import Settings
+from app.config import settings
 from app.database import get_db
 from app.models import Users
 
@@ -23,10 +23,10 @@ def verify_password(heslo: str, hashed: str) -> bool:
 
 def create_access_token(user_id: uuid.UUID) -> str:
     expirace = datetime.now(timezone.utc) + timedelta(
-        minutes=Settings.access_token_expire_minutes
+        minutes=settings.access_token_expire_minutes
     )
     payload = {"sub": str(user_id), "exp": expirace}
-    return jwt.encode(payload, Settings.secret_key, algorithm=ALGORITHM)
+    return jwt.encode(payload, settings .secret_key, algorithm=ALGORITHM)
 
 
 def get_current_user(
@@ -38,7 +38,7 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, Settings.secret_key, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
         user_id = uuid.UUID(payload["sub"])
     except (jwt.InvalidTokenError, KeyError, ValueError):
         raise chyba
