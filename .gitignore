@@ -225,3 +225,5 @@ frontend/poznamky.md
 frontend/node_modules/.package-lock.json
 node_modules/
 graphify-out/
+
+graphify-out/

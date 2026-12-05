@@ -1,1 +1,1 @@
-select count(*) from lokality
+select * from Ptaky
