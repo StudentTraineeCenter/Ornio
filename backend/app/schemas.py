@@ -1,0 +1,112 @@
+import uuid
+
+from pydantic import BaseModel, ConfigDict
+from datetime import datetime
+from typing import Literal
+
+
+class TypyPtakuOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    nazev: str
+
+
+class PtakyOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    typ_ptaka_id: uuid.UUID
+    nazev_cz: str
+    nazev_lat: str
+    jak_poznat: str
+    rozsireni: str
+    potrava: str
+    hnizdi_od_mesic: int
+    hnizdi_do_mesic: int
+
+
+class PtakyDetailOut(PtakyOut):
+    typ_ptaka: TypyPtakuOut
+
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class UserCreate(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+    email: str = Field(max_length=255)
+    password: str = Field(min_length=8)
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    username: str
+    email: str
+    created_at: datetime
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class LokalitaOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    nazev: str
+    okres: str
+    gps_lat: float | None
+    gps_lon: float | None
+    typ_biotopu: str
+
+
+class ZapisnikOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    user_id: uuid.UUID
+    lokalita_id: uuid.UUID
+    nazev: str
+    cas_od: datetime
+    cas_do: datetime
+    poznamky: str
+    viditelnost: str
+
+
+class ZapisnikSeznamOut(ZapisnikOut):
+    lokalita: LokalitaOut
+
+class SpatreniOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    zapisnik_id: uuid.UUID
+    ptak_id: uuid.UUID
+    chovani: str
+    cas_pozorovani: datetime
+    poznamka: str
+    ptak: PtakyOut
+
+class ZapisnikDetailOut(ZapisnikSeznamOut):
+    spatreni: list[SpatreniOut]
+
+class SpatreniCreate(BaseModel):
+    ptak_id: uuid.UUID
+    chovani: str = ""
+    cas_pozorovani: datetime
+    poznamka: str = ""
+
+
+class ZapisnikCreate(BaseModel):
+    nazev: str = Field(min_length=1, max_length=200)
+    lokalita_id: uuid.UUID
+    cas_od: datetime
+    cas_do: datetime
+    poznamky: str = ""
+    viditelnost: Literal["soukromy", "pratele", "verejny"] = "soukromy"
+    spatreni: list[SpatreniCreate] = []
