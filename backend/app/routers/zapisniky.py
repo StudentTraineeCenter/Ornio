@@ -6,7 +6,12 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
 from app.models import Lokality, Ptaky, Users, Zapisnik, ZapisnikPtaky
-from app.schemas import ZapisnikCreate, ZapisnikDetailOut, ZapisnikSeznamOut
+from app.schemas import (
+    SpatreniCreate,
+    ZapisnikCreate,
+    ZapisnikDetailOut,
+    ZapisnikSeznamOut,
+)
 from app.security import get_current_user
 
 router = APIRouter(prefix="/zapisniky", tags=["Zápisníky"])
@@ -93,6 +98,74 @@ def najdi_vlastni_zapisnik(db: Session, zapisnik_id: uuid.UUID, user: Users) -> 
     zapisnik = db.get(Zapisnik, zapisnik_id)
     if zapisnik is None or zapisnik.user_id != user.id:
         raise HTTPException(status_code=404, detail="Výlet nenalezen")
+    return zapisnik
+
+
+@router.put("/{zapisnik_id}", response_model=ZapisnikDetailOut)
+def uprav_zapisnik(
+    zapisnik_id: uuid.UUID,
+    data: ZapisnikCreate,
+    db: Session = Depends(get_db),
+    aktualni_user: Users = Depends(get_current_user),
+):
+    zapisnik = najdi_vlastni_zapisnik(db, zapisnik_id, aktualni_user)
+    if data.cas_do < data.cas_od:
+        raise HTTPException(
+            status_code=422, detail="Konec výletu je před začátkem"
+        )
+    if db.get(Lokality, data.lokalita_id) is None:
+        raise HTTPException(status_code=404, detail="Lokalita nenalezena")
+
+    for spatreni in data.spatreni:
+        if db.get(Ptaky, spatreni.ptak_id) is None:
+            raise HTTPException(status_code=404, detail="Pták nenalezen")
+
+    zapisnik.nazev = data.nazev
+    zapisnik.lokalita_id = data.lokalita_id
+    zapisnik.cas_od = data.cas_od
+    zapisnik.cas_do = data.cas_do
+    zapisnik.poznamky = data.poznamky
+    zapisnik.viditelnost = data.viditelnost
+    zapisnik.spatreni.clear()
+    zapisnik.spatreni.extend(
+        ZapisnikPtaky(
+            ptak_id=spatreni.ptak_id,
+            chovani=spatreni.chovani,
+            cas_pozorovani=spatreni.cas_pozorovani,
+            poznamka=spatreni.poznamka,
+        )
+        for spatreni in data.spatreni
+    )
+    db.commit()
+    db.refresh(zapisnik)
+    return zapisnik
+
+
+@router.post(
+    "/{zapisnik_id}/spatreni",
+    response_model=ZapisnikDetailOut,
+    status_code=201,
+)
+def pridej_spatreni(
+    zapisnik_id: uuid.UUID,
+    data: SpatreniCreate,
+    db: Session = Depends(get_db),
+    aktualni_user: Users = Depends(get_current_user),
+):
+    zapisnik = najdi_vlastni_zapisnik(db, zapisnik_id, aktualni_user)
+    if db.get(Ptaky, data.ptak_id) is None:
+        raise HTTPException(status_code=404, detail="Pták nenalezen")
+
+    zapisnik.spatreni.append(
+        ZapisnikPtaky(
+            ptak_id=data.ptak_id,
+            chovani=data.chovani,
+            cas_pozorovani=data.cas_pozorovani,
+            poznamka=data.poznamka,
+        )
+    )
+    db.commit()
+    db.refresh(zapisnik)
     return zapisnik
 
 
