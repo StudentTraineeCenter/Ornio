@@ -6,12 +6,16 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
 from app.models import Lokality, Ptaky, Users, Zapisnik, ZapisnikPtaky
+<<<<<<< HEAD
 from app.schemas import (
     SpatreniCreate,
     ZapisnikCreate,
     ZapisnikDetailOut,
     ZapisnikSeznamOut,
 )
+=======
+from app.schemas import ZapisnikCreate, ZapisnikDetailOut, ZapisnikSeznamOut
+>>>>>>> origin/master
 from app.security import get_current_user
 
 router = APIRouter(prefix="/zapisniky", tags=["Zápisníky"])
@@ -101,6 +105,7 @@ def najdi_vlastni_zapisnik(db: Session, zapisnik_id: uuid.UUID, user: Users) -> 
     return zapisnik
 
 
+<<<<<<< HEAD
 @router.put("/{zapisnik_id}", response_model=ZapisnikDetailOut)
 def uprav_zapisnik(
     zapisnik_id: uuid.UUID,
@@ -169,6 +174,8 @@ def pridej_spatreni(
     return zapisnik
 
 
+=======
+>>>>>>> origin/master
 @router.delete("/{zapisnik_id}", status_code=204)
 def smaz_zapisnik(
     zapisnik_id: uuid.UUID,
