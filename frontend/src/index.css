@@ -145,3 +145,7 @@ h2,
 h3 {
   font-family: var(--font-serif);
 }
+
+.ornio-logo {
+  font-family: var(--font-sans);
+}

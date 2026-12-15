@@ -14,7 +14,7 @@ export default function App() {
         <Route path="prihlaseni" element={<AuthPage mode="login" />} />
         <Route path="registrace" element={<AuthPage mode="register" />} />
         <Route element={<AppLayout />}>
-          <Route index element={<Navigate to="/denik" replace />} />
+          <Route index element={<Navigate to="/encyklopedie" replace />} />
           <Route
             path="encyklopedie"
             element={<Prazdno text="Vyberte druh v seznamu vlevo." />}
