@@ -24,7 +24,7 @@ export default function TopBar() {
   return (
     <header className="relative z-10 shrink-0 border-b border-line bg-sand">
       <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <NavLink to="/denik" className="flex items-center gap-2">
+        <NavLink to="/encyklopedie" className="flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pine text-lime">
             <Feather size={20} />
           </span>
