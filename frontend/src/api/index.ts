@@ -48,6 +48,15 @@ export function addSpatreni(
   })
 }
 
+export function deleteSpatreni(
+  zapisnikId: UUID,
+  spatreniId: UUID,
+): Promise<void> {
+  return api<void>(`/zapisniky/${zapisnikId}/spatreni/${spatreniId}`, {
+    method: 'DELETE',
+  })
+}
+
 export function createZapisnik(input: ZapisnikInput): Promise<ZapisnikDetail> {
   return api<ZapisnikDetail>('/zapisniky', {
     method: 'POST',
