@@ -2,7 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams, useNavigate } from 'react-router-dom'
-import { addSpatreni, deleteZapisnik, getPtaky, getZapisnik } from '../api'
+import {
+  addSpatreni,
+  deleteSpatreni,
+  deleteZapisnik,
+  getPtaky,
+  getZapisnik,
+} from '../api'
 import { cas, datum } from '../lib/format'
 import type { SpatreniInput, UUID, Viditelnost } from '../types'
 
@@ -30,6 +36,14 @@ export default function ZapisnikPage() {
     await qc.invalidateQueries({ queryKey: ['zapisniky'] })
     navigate('/denik')
   },
+  })
+
+  const smazatSpatreni = useMutation({
+    mutationFn: (spatreniId: UUID) =>
+      deleteSpatreni(zapisnikId as UUID, spatreniId),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['zapisnik', zapisnikId] })
+    },
   })
 
   if (isLoading) return <p className="p-6 text-muted">Načítám...</p>
@@ -70,10 +84,13 @@ export default function ZapisnikPage() {
         ) : (
           <ul className="space-y-2">
             {data.spatreni.map((s) => (
-              <li key={s.id}>
+              <li
+                key={s.id}
+                className="flex items-center rounded-xl border border-line bg-white/60 pr-2 transition hover:border-moss hover:bg-lime/40"
+              >
                 <Link
                   to={`/encyklopedie/${s.ptak_id}`}
-                  className="group flex items-center gap-4 rounded-xl border border-line bg-white/60 px-4 py-3 no-underline transition hover:border-moss hover:bg-lime/40"
+                  className="group flex min-w-0 flex-1 items-center gap-4 px-4 py-3 no-underline"
                 >
                   <span className="w-12 shrink-0 text-sm font-medium tabular-nums text-muted">
                     {cas(s.cas_pozorovani)}
@@ -92,9 +109,32 @@ export default function ZapisnikPage() {
                     className="shrink-0 text-fern transition group-hover:translate-x-1"
                   />
                 </Link>
+                <button
+                  type="button"
+                  aria-label={`Smazat spatření: ${s.ptak.nazev_cz}`}
+                  title="Smazat spatření"
+                  disabled={smazatSpatreni.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Opravdu smazat spatření druhu ${s.ptak.nazev_cz}?`,
+                      )
+                    ) {
+                      smazatSpatreni.mutate(s.id)
+                    }
+                  }}
+                  className="shrink-0 rounded-lg p-2 text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Trash2 size={18} />
+                </button>
               </li>
             ))}
           </ul>
+        )}
+        {smazatSpatreni.isError && (
+          <p className="mt-3 text-sm text-red-700">
+            Spatření se nepodařilo smazat.
+          </p>
         )}
         <PridatSpatreni zapisnikId={data.id} datum={data.cas_od.slice(0, 10)} />
       </section>

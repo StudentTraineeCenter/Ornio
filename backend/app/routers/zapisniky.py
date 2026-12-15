@@ -169,6 +169,30 @@ def pridej_spatreni(
     return zapisnik
 
 
+@router.delete(
+    "/{zapisnik_id}/spatreni/{spatreni_id}",
+    status_code=204,
+)
+def smaz_spatreni(
+    zapisnik_id: uuid.UUID,
+    spatreni_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    aktualni_user: Users = Depends(get_current_user),
+):
+    zapisnik = najdi_vlastni_zapisnik(db, zapisnik_id, aktualni_user)
+    spatreni = db.scalar(
+        select(ZapisnikPtaky).where(
+            ZapisnikPtaky.id == spatreni_id,
+            ZapisnikPtaky.zapisnik_id == zapisnik.id,
+        )
+    )
+    if spatreni is None:
+        raise HTTPException(status_code=404, detail="Spatření nenalezeno")
+
+    db.delete(spatreni)
+    db.commit()
+
+
 @router.delete("/{zapisnik_id}", status_code=204)
 def smaz_zapisnik(
     zapisnik_id: uuid.UUID,
