@@ -10,16 +10,16 @@ export default function HnizdiciWidget() {
   })
 
   return (
-    <section className="ornio-hnizdici-widget border-t border-line bg-lime/50 p-4">
+    <section className="ornio-hnizdici-widget m-3 shrink-0 rounded-xl bg-lime/50 p-4">
       <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-pine">
         <Egg size={16} />
-        Právě hnízdí
+        Právě hnízdící druhy
       </h3>
       {isLoading && <p className="text-sm text-muted">Načítám...</p>}
       {data?.length === 0 && (
         <p className="text-sm text-muted">Teď nehnízdí žádný druh.</p>
       )}
-      <ul className="max-h-40 space-y-0.5 overflow-y-auto">
+      <ul className="max-h-[min(10rem,18dvh)] space-y-0.5 overflow-y-auto">
         {data?.map((d) => (
           <li key={d.id}>
             <Link
