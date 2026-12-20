@@ -40,9 +40,9 @@ export default function Sidebar() {
             </div>
             <ZapisnikList />
           </div>
-          <HnizdiciWidget />
         </>
       )}
+      <HnizdiciWidget />
       <div className="flex items-center justify-between border-t border-line p-3 text-sm">
         {user ? (
           <>

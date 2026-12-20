@@ -5,18 +5,18 @@
   --font-serif: "Fraunces", Georgia, serif;
 
   /* Tvoje paleta */
-  --color-lime: #ecf39e;
-  --color-moss: #90a955;
-  --color-fern: #4f772d;
-  --color-pine: #31572c;
-  --color-night: #132a13;
-  --color-cream: #fefae0;
+  --color-lime: #dbeac9;
+  --color-moss: #85a78c;
+  --color-fern: #30634e;
+  --color-pine: #163f34;
+  --color-night: #193e34;
+  --color-cream: #faf8ef;
 
   /* Odvozené odstíny */
-  --color-sand: #f6f1cd;
-  --color-line: #ddd8ad;
+  --color-sand: #eff1e8;
+  --color-line: #d7dfd4;
   --color-muted: #566a4f;
-  --color-on-dark: #fefae0;
+  --color-on-dark: #faf8ef;
 }
 
 :root.dark {
@@ -127,7 +127,8 @@ a.bg-night {
 }
 
 a.top-nav-active {
-  color: var(--color-on-dark) !important;
+  background: #deebdc;
+  color: #174536;
 }
 
 a {

@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react'
 const prepinac = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
     isActive
-      ? 'top-nav-active bg-pine text-on-dark shadow-sm'
-      : 'text-muted hover:bg-cream/70 hover:text-pine'
+      ? 'top-nav-active shadow-sm'
+      : 'transition hover:bg-white/10'
   }`
 
 export default function TopBar() {
@@ -22,13 +22,13 @@ export default function TopBar() {
   }, [tmavyRezim])
 
   return (
-    <header className="relative z-10 shrink-0 border-b border-line bg-sand">
+    <header className="relative z-10 shrink-0 bg-[#123e33] text-white">
       <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
         <NavLink to="/denik" className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pine text-lime">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#31572c] text-[#ecf39e]">
             <Feather size={20} />
           </span>
-          <span className="ornio-logo text-2xl font-semibold text-pine">Ornio</span>
+          <span className="ornio-logo text-2xl font-semibold text-white">Ornio</span>
         </NavLink>
 
         <nav className="hidden items-center gap-1 rounded-xl bg-night/5 p-1 md:flex">
@@ -45,7 +45,7 @@ export default function TopBar() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="rounded-lg p-2 text-muted transition hover:bg-cream/70 hover:text-pine"
+            className="rounded-lg p-2 transition hover:bg-white/10"
             aria-label={tmavyRezim ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim'}
             aria-pressed={tmavyRezim}
             onClick={() => setTmavyRezim((aktualni) => !aktualni)}
@@ -54,7 +54,7 @@ export default function TopBar() {
           </button>
           <button
             type="button"
-            className="rounded-lg p-2 text-muted transition hover:bg-cream/70 hover:text-pine md:hidden"
+            className="rounded-lg p-2 transition hover:bg-white/10 md:hidden"
             aria-label={otevreno ? 'Zavřít menu' : 'Otevřít menu'}
             aria-expanded={otevreno}
             onClick={() => setOtevreno((aktualni) => !aktualni)}
