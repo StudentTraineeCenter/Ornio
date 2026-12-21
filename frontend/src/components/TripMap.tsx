@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronRight, MapPin } from 'lucide-react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { api } from '../api/client'
@@ -55,8 +56,8 @@ export default function TripMap({ initial, onChange }: {
       const id = ++version.current
       marker.current!.setLatLng([lat, lng]).addTo(m)
       setResults([])
-      setStatus('Hledám obec…')
-      setPoint(undefined)
+      setStatus('')
+      setPoint({ gps_lat: lat, gps_lon: lng, nazev: 'Hledám obec…' })
       onChange(null)
       let town = null
       try {
@@ -107,7 +108,7 @@ export default function TripMap({ initial, onChange }: {
     try {
       const items = await api<Result[]>(`/lokality/search?q=${encodeURIComponent(query.trim())}`)
       setResults(items)
-      setStatus(items.length ? 'Vyberte místo ze seznamu.' : 'Nic nenalezeno. Zkuste jiný název.')
+      setStatus(items.length ? '' : 'Nic nenalezeno. Zkuste jiný název.')
     } catch {
       setStatus('Vyhledávání není dostupné. Vyberte místo na mapě.')
     } finally {
@@ -126,17 +127,47 @@ export default function TripMap({ initial, onChange }: {
         <button type="button" className="rounded-xl bg-pine px-4 disabled:opacity-50"
           disabled={busy || query.trim().length < 2} onClick={search}>Hledat</button>
       </div>
+      <p role="status" className="font-medium text-fern empty:hidden">{status}</p>
+      {results.length > 0 && (
+        <section aria-label="Výsledky hledání" className="overflow-hidden rounded-xl border border-moss bg-cream shadow-sm">
+          <div className="bg-sand px-4 py-2 font-semibold text-fern" role="status">
+            Výsledky hledání ({results.length})
+          </div>
+          {results.map(r => (
+            <button key={r.lat + ':' + r.lon + r.label} type="button"
+              className="flex w-full items-center gap-3 border-t border-line px-4 py-3 text-left transition hover:bg-moss/20 focus-visible:bg-moss/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fern"
+              onClick={() => select(r.lat, r.lon)}>
+              <MapPin size={17} className="shrink-0 text-fern" />
+              <span className="min-w-0 flex-1 break-words">
+                <strong className="block text-base">{r.label.split(',')[0]}</strong>
+                <span className="text-muted">{r.label.split(',').slice(1).join(',').trim()}</span>
+              </span>
+              <ChevronRight size={18} className="shrink-0 text-fern" />
+            </button>
+          ))}
+        </section>
+      )}
       <button type="button" className="font-medium text-fern underline" onClick={locate}>
         Použít moji polohu
       </button>
       <p className="text-xs text-muted">Pro určení obce se souřadnice vybraného bodu odešlou službě Nominatim (OpenStreetMap).</p>
-      <p role="status">{status}</p>
-      {results.map(r => <button key={r.lat + ':' + r.lon} type="button"
-        className="block w-full rounded-lg p-2 text-left hover:bg-sand"
-        onClick={() => select(r.lat, r.lon)}>{r.label}</button>)}
+      {point && (
+        <div role="status" className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-moss bg-pine px-4 py-3 text-on-dark shadow-sm">
+          <div className="flex min-w-0 items-center gap-3">
+            <MapPin size={22} className="shrink-0 text-lime" />
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-lime">Vaše poloha:</span>
+              <strong className="block break-words text-lg">{point.nazev}</strong>
+            </div>
+          </div>
+          <div className="sm:ml-auto">
+            <span className="text-xs font-semibold text-lime">GPS souřadnice:</span>
+            <span className="block text-base font-medium tabular-nums">{point.gps_lat.toFixed(5)}, {point.gps_lon.toFixed(5)}</span>
+          </div>
+        </div>
+      )}
       <div ref={box} aria-label="Mapa lokality" className="isolate z-0 h-72 rounded-xl" />
       <p>Vyberte bod kliknutím nebo přetáhněte značku.</p>
-      {point && <p className="font-medium tabular-nums">{point.nazev} · {point.gps_lat.toFixed(5)}, {point.gps_lon.toFixed(5)}</p>}
     </fieldset>
   )
 }
