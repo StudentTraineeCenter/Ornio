@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { ArrowLeft, CalendarDays, Plus, Trash2 } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -204,27 +204,26 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
         } />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Popisek text="Od">
-            <input
-              type="datetime-local" required
+          <div>
+            <span className="mb-1.5 block text-sm font-medium text-fern">Od</span>
+            <DateTimePicker aria-label="Od"
               className={pole}
               value={f.od}
-              onChange={(e) => {
-                const od = e.target.value
+              onChange={(od) => {
                 const sameDay = f.od.slice(0, 10) === f.dokdy.slice(0, 10)
                 setF({ ...f, od, dokdy: sameDay && od ? od.slice(0, 10) + f.dokdy.slice(10) : f.dokdy })
               }}
             />
-          </Popisek>
-          <Popisek text="Do">
-            <input
-              type="datetime-local" required
+          </div>
+          <div>
+            <span className="mb-1.5 block text-sm font-medium text-fern">Do</span>
+            <DateTimePicker aria-label="Do"
               className={pole}
               min={f.od}
               value={f.dokdy}
-              onChange={(e) => nastav('dokdy', e.target.value)}
+              onChange={value => nastav('dokdy', value)}
             />
-          </Popisek>
+          </div>
         </div>
 
         <Popisek text="Viditelnost">
@@ -275,12 +274,11 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
                       onChange={(e) => vyberDruh(r.key, e.target.value)}
                       placeholder="Druh (začni psát...)"
                     />
-                    <input
-                      type="datetime-local" required
+                    <DateTimePicker
                       className={pole}
                       min={f.od} max={f.dokdy}
-                      value={r.cas}
-                      onChange={(e) => zmenRadek(r.key, { cas: e.target.value })}
+                      aria-label="Datum a čas spatření" value={r.cas}
+                      onChange={cas => zmenRadek(r.key, { cas })}
                     />
                   </div>
                   <div className="mt-3 flex gap-3">
@@ -353,5 +351,172 @@ function Popisek({
       <span className="mb-1.5 block text-sm font-medium text-fern">{text}</span>
       {children}
     </label>
+  )
+}
+
+const two = (n: number) => String(n).padStart(2, '0')
+
+export function DateTimePicker({ value, min, max, onChange, className, 'aria-label': label }: {
+  value: string
+  min?: string
+  max?: string
+  onChange: (value: string) => void
+  className: string
+  'aria-label'?: string
+}) {
+  const id = useId()
+  const panel = useRef<HTMLDivElement>(null)
+  const [hour, minute] = value.slice(11).split(':').map(Number)
+  const lower = min?.slice(0, 10) === value.slice(0, 10) ? min : undefined
+  const upper = max?.slice(0, 10) === value.slice(0, 10) ? max : undefined
+  const [month, setMonth] = useState(value.slice(0, 7))
+  const [year, number] = month.split('-').map(Number)
+  const first = new Date(year, number - 1, 1)
+  const offset = (first.getDay() + 6) % 7
+  const days = new Date(year, number, 0).getDate()
+  const day = value.slice(0, 10)
+  const time = value.slice(11)
+  const display = new Date(value).toLocaleDateString('cs-CZ')
+
+  function move(delta: number) {
+    const next = new Date(year, number - 1 + delta, 1)
+    setMonth(next.getFullYear() + '-' + two(next.getMonth() + 1))
+  }
+
+  function choose(date: string, clock: string) {
+    const next = date + 'T' + clock
+    onChange(min && next < min ? min : max && next > max ? max : next)
+  }
+
+  return (
+    <div className="min-w-0">
+      <button type="button" popoverTarget={id} aria-haspopup="dialog"
+        aria-label={label && label + ' ' + display + ' ' + time}
+        className={className + ' flex items-center justify-between gap-2'}
+        onClick={e => {
+          setMonth(day.slice(0, 7))
+          const rect = e.currentTarget.getBoundingClientRect()
+          const style = panel.current!.style
+          style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 336)) + 'px'
+          style.top = Math.max(8, Math.min(rect.bottom + 5, window.innerHeight - 490)) + 'px'
+        }}>
+        {display} · {time}
+        <CalendarDays size={18} className="text-fern" />
+      </button>
+      <div id={id} ref={panel} popover="auto" role="dialog" aria-label="Datum a čas"
+        className="fixed inset-auto m-0 max-h-[calc(100dvh-16px)] w-80 max-w-[calc(100vw-16px)] overflow-auto rounded-2xl border border-line bg-cream p-3 text-sm text-night shadow-xl">
+        <div className="flex items-center justify-between">
+          <button type="button" aria-label="Předchozí měsíc" className="size-9 text-xl" onClick={() => move(-1)}>‹</button>
+          <strong aria-live="polite">{first.toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' })}</strong>
+          <button type="button" aria-label="Další měsíc" className="size-9 text-xl" onClick={() => move(1)}>›</button>
+        </div>
+        <div className="grid grid-cols-7 text-center">
+          {['Po','Út','St','Čt','Pá','So','Ne'].map(d => <span className="py-2 text-xs text-muted" key={d}>{d}</span>)}
+          {Array.from({ length: days }, (_, i) => {
+            const date = month + '-' + two(i + 1)
+            return <button type="button" key={date} style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
+              disabled={!!((min && date < min.slice(0, 10)) || (max && date > max.slice(0, 10)))}
+              aria-pressed={day === date}
+              className={'h-9 rounded-lg disabled:opacity-30 ' + (day === date ? 'bg-pine' : 'hover:bg-moss/25')}
+              onClick={() => choose(date, time)}>{i + 1}</button>
+          })}
+        </div>
+        <div className="mt-2 flex items-center gap-2 border-t border-line pt-2">
+          <div className="relative flex items-center rounded-xl bg-sand px-1 tabular-nums">
+            <div className="pointer-events-none absolute inset-x-1 top-1/2 h-8 -translate-y-1/2 rounded-lg bg-moss/25" />
+            <TimeWheel label="Hodiny" value={hour}
+              min={lower ? Number(lower.slice(11, 13)) : 0}
+              max={upper ? Number(upper.slice(11, 13)) : 23}
+              onChange={h => choose(day, two(h) + ':' + two(minute))} />
+            <span aria-hidden="true" className="relative font-bold">:</span>
+            <TimeWheel label="Minuty" value={minute}
+              min={lower?.slice(11, 13) === two(hour) ? Number(lower.slice(14)) : 0}
+              max={upper?.slice(11, 13) === two(hour) ? Number(upper.slice(14)) : 59}
+              onChange={m => choose(day, two(hour) + ':' + two(m))} />
+          </div>
+          <button type="button" className="ml-auto rounded-lg bg-pine px-4 py-2" onClick={() => panel.current?.hidePopover()}>Hotovo</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const rowHeight = 32
+
+function TimeWheel({ label, value, min, max, onChange }: {
+  label: string
+  value: number
+  min: number
+  max: number
+  onChange: (next: number) => void
+}) {
+  const wheel = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null)
+  const [offset, setOffset] = useState(0)
+  const clamp = (n: number) => Math.min(max, Math.max(min, n))
+
+  useEffect(() => {
+    const node = wheel.current!
+    function scroll(event: WheelEvent) {
+      if (event.ctrlKey || !event.deltaY) return
+      event.preventDefault()
+      const next = Math.min(max, Math.max(min, value + Math.sign(event.deltaY)))
+      if (next !== value) onChange(next)
+    }
+    node.addEventListener('wheel', scroll, { passive: false })
+    return () => node.removeEventListener('wheel', scroll)
+  }, [value, min, max, onChange])
+
+  return (
+    <div ref={wheel} role="spinbutton" tabIndex={0} aria-label={label}
+      aria-valuemin={min} aria-valuemax={max} aria-valuenow={value}
+      className="relative h-[160px] w-16 cursor-grab touch-none overflow-hidden rounded-lg select-none focus-visible:outline-2 focus-visible:outline-fern active:cursor-grabbing"
+      onKeyDown={e => {
+        const keys: Record<string, number> = {
+          ArrowUp: value + 1, ArrowDown: value - 1, Home: min, End: max,
+        }
+        if (Object.hasOwn(keys, e.key)) {
+          e.preventDefault()
+          onChange(clamp(keys[e.key]))
+        }
+      }}
+      onPointerDown={e => {
+        if (!e.isPrimary || e.button !== 0) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current = { y: e.clientY, start: value, moved: false }
+      }}
+      onPointerMove={e => {
+        const active = drag.current
+        if (!active || !e.isPrimary) return
+        const delta = active.y - e.clientY
+        if (Math.abs(delta) > 4) active.moved = true
+        if (!active.moved) return
+        const position = clamp(active.start + delta / rowHeight)
+        const next = Math.round(position)
+        setOffset((next - position) * rowHeight)
+        if (next !== value) onChange(next)
+      }}
+      onPointerUp={e => {
+        if (!e.isPrimary || !drag.current) return
+        if (!drag.current.moved) {
+          const y = e.clientY - e.currentTarget.getBoundingClientRect().top
+          onChange(clamp(value + Math.floor(y / rowHeight) - 2))
+        }
+        drag.current = null
+        setOffset(0)
+      }}
+      onLostPointerCapture={() => { drag.current = null; setOffset(0) }}>
+      <div aria-hidden="true" className="transition-transform duration-150 motion-reduce:transition-none"
+        style={{ transform: `translateY(${(2 - value + min) * rowHeight + offset}px)`, transitionDuration: offset ? '0ms' : undefined }}>
+        {Array.from({ length: max - min + 1 }, (_, index) => {
+          const n = index + min
+          const distance = Math.abs(n - value)
+          return <div key={n} className={'flex h-[32px] items-center justify-center ' +
+            (distance === 0 ? 'text-xl font-semibold' : distance === 1 ? 'text-base opacity-65' : 'text-sm opacity-35')}>
+            {two(n)}
+          </div>
+        })}
+      </div>
+    </div>
   )
 }
