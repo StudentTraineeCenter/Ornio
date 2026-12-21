@@ -56,7 +56,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </span>
           <h1 className="text-2xl font-semibold text-night">Ornio</h1>
         </div>
-        <h2 className="text-lg font-medium">
+        <h2 className="ornio-logo text-lg font-medium">
           {jeRegistrace ? 'Vytvořit účet' : 'Přihlášení'}
         </h2>
 
@@ -104,18 +104,23 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {jeRegistrace ? (
             <>
               Už máš účet?{' '}
-              <Link to="/prihlaseni" className="text-fern underline">
+              <Link to="/prihlaseni" className="font-semibold text-pine underline">
                 Přihlásit se
               </Link>
             </>
           ) : (
             <>
               Nemáš účet?{' '}
-              <Link to="/registrace" className="text-fern underline">
+              <Link to="/registrace" className="font-semibold text-pine underline">
                 Zaregistrovat se
               </Link>
             </>
           )}
+        </p>
+        <p className="text-center text-sm">
+          <Link to="/encyklopedie" className="text-fern underline">
+            Procházet encyklopedii bez účtu
+          </Link>
         </p>
       </form>
     </div>
