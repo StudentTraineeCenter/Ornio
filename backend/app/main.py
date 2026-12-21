@@ -1,3 +1,8 @@
+import os
+import shutil
+import subprocess
+import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -10,9 +15,37 @@ from .config import settings
 from .database import get_db
 from app.routers import typy_ptaku, ptaky, auth, lokality, zapisniky
 
-app = FastAPI(title="Ornio API")
 frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 frontend_routes = ("prihlaseni", "registrace", "encyklopedie", "denik")
+
+
+def build_local_frontend() -> None:
+    if "--reload" not in sys.argv:
+        return
+    if "WEBSITE_INSTANCE_ID" in os.environ or "WEBSITE_SITE_NAME" in os.environ:
+        return
+    frontend = frontend_dist.parent
+    if not (frontend.parent / ".git").exists():
+        return
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+    if not npm:
+        raise RuntimeError("Local frontend build requires Node.js and npm on PATH.")
+    # FastAPI serves both the UI and API. Match the Azure build's relative URLs.
+    subprocess.run(
+        [npm, "run", "build"],
+        cwd=frontend,
+        env={**os.environ, "VITE_API_URL": ""},
+        check=True,
+    )
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    build_local_frontend()
+    yield
+
+
+app = FastAPI(title="Ornio API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
