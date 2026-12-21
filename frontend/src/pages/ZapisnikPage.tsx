@@ -1,6 +1,6 @@
 import { DateTimePicker } from './ZapisnikFormPage'
-import { useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useId, useState, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { addSpatreni, deleteSpatreni, deleteZapisnik, getPtaky, getZapisnik } from '../api'
@@ -176,12 +176,6 @@ function PridatSpatreni({
   const [chyba, setChyba] = useState('')
   const queryClient = useQueryClient()
 
-  const { data: ptaky } = useQuery({
-    queryKey: ['ptaky', ''],
-    queryFn: () => getPtaky(''),
-    enabled: otevreno,
-  })
-
   const pridat = useMutation({
     mutationFn: (input: SpatreniInput) => addSpatreni(zapisnikId, input),
     onSuccess: (zapisnik) => {
@@ -230,18 +224,10 @@ function PridatSpatreni({
       className="mt-4 rounded-xl border border-line bg-white/60 p-4"
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <select
-          value={ptakId}
-          onChange={(event) => setPtakId(event.target.value as UUID)}
-          className="w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm"
-        >
-          <option value="">Vyber druh...</option>
-          {ptaky?.map((ptak) => (
-            <option key={ptak.id} value={ptak.id}>
-              {ptak.nazev_cz}
-            </option>
-          ))}
-        </select>
+        <SpeciesPicker value={ptakId} onSelect={id => {
+          setPtakId(id)
+          setChyba('')
+        }} />
         <DateTimePicker min={start} max={end} aria-label="Datum a čas spatření"
           value={casPozorovani}
           onChange={setCasPozorovani}
@@ -275,5 +261,98 @@ function PridatSpatreni({
         </button>
       </div>
     </form>
+  )
+}
+
+function letters(text: string) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+}
+
+function SpeciesPicker({ value, onSelect }: { value: UUID | ''; onSelect: (id: UUID | '') => void }) {
+  const listId = useId()
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+  const { data: birds = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ['ptaky', ''],
+    queryFn: () => getPtaky(''),
+  })
+  const selected = birds.find(bird => bird.id === value)
+  const term = letters(query)
+  const matches = birds.filter(bird =>
+    letters(bird.nazev_cz).includes(term) || letters(bird.nazev_lat).includes(term),
+  )
+
+  function close() {
+    setOpen(false)
+    setQuery('')
+    setActive(0)
+  }
+
+  function choose(id: UUID) {
+    onSelect(id)
+    close()
+  }
+
+  return (
+    <div className="relative min-w-0" onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) close()
+    }}>
+      <div className="relative">
+        <input role="combobox" aria-label="Druh ptáka" autoComplete="off"
+          aria-expanded={open} aria-controls={open ? listId : undefined} aria-autocomplete="list"
+          aria-activedescendant={open && matches[active] ? listId + '-' + active : undefined}
+          className="w-full rounded-xl border border-line bg-white/70 py-2 pr-9 pl-3 text-sm focus:border-fern focus:ring-2 focus:ring-moss/40"
+          placeholder={open ? 'Hledat druh…' : 'Vyber druh...'}
+          value={open ? query : selected?.nazev_cz ?? ''}
+          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onChange={event => {
+            setOpen(true)
+            setQuery(event.target.value)
+            setActive(0)
+            if (value) onSelect('')
+          }}
+          onKeyDown={event => {
+            if (event.key === 'Escape') close()
+            if (event.key === 'Enter' && open) {
+              event.preventDefault()
+              if (matches[active]) choose(matches[active].id)
+            }
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault()
+              setOpen(true)
+              const next = Math.max(0, Math.min(matches.length - 1, active + (event.key === 'ArrowDown' ? 1 : -1)))
+              setActive(next)
+              document.getElementById(listId + '-' + next)?.scrollIntoView({ block: 'nearest' })
+            }
+          }}
+        />
+        <ChevronDown size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" />
+      </div>
+      {open && (
+        <div className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-moss bg-cream text-sm text-night shadow-lg">
+          <ul id={listId} role="listbox" aria-label="Druhy z encyklopedie"
+            className="max-h-60 overflow-y-auto overscroll-contain">
+            {matches.map((bird, i) => (
+              <li key={bird.id} id={listId + '-' + i} role="option" aria-selected={value === bird.id}
+                className={'cursor-pointer px-3 py-2 hover:bg-moss/25 ' + (active === i ? 'bg-moss/25' : '')}
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => choose(bird.id)}>
+                <span className="block font-medium">{bird.nazev_cz}</span>
+                <span className="text-xs text-muted italic">{bird.nazev_lat}</span>
+              </li>
+            ))}
+          </ul>
+          {!matches.length && <div role="status" className="p-3">
+            {isLoading ? 'Načítám druhy…' : isError ? (
+              <button type="button" className="underline" onClick={() => void refetch()}>
+                Druhy se nepodařilo načíst. Zkusit znovu
+              </button>
+            ) : 'Žádný druh nenalezen.'}
+          </div>}
+        </div>
+      )}
+    </div>
   )
 }

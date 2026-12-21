@@ -13,7 +13,7 @@ const prepinac = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export default function TopBar() {
-  const { data: user } = useMe()
+  const { data: user, logoTarget } = useMe()
   const qc = useQueryClient()
   const navigate = useNavigate()
 
@@ -37,7 +37,7 @@ export default function TopBar() {
   return (
     <header className="relative z-10 shrink-0 ornio-topbar text-white">
       <div className="flex items-center justify-between gap-1 px-2 py-3 md:px-6">
-        <NavLink to="/denik" className="flex items-center gap-2">
+        <NavLink to={logoTarget} onClick={() => setOtevreno(false)} className="flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#d1eee3]">
             <Feather size={20} />
           </span>

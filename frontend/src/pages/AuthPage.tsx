@@ -1,3 +1,4 @@
+import { useMe } from '../auth/useMe'
 import { useState, type FormEvent } from 'react'
 import { ContourLines } from '../layout/AppLayout'
 import { Feather } from 'lucide-react'
@@ -10,6 +11,7 @@ const pole =
   'w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm outline-none transition focus:border-fern focus:ring-2 focus:ring-moss/40'
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
+  const { logoTarget } = useMe()
   const jeRegistrace = mode === 'register'
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -50,12 +52,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         onSubmit={onSubmit}
         className="w-full max-w-sm space-y-4 rounded-2xl border border-line bg-sand p-6"
       >
-        <div className="flex items-center gap-2">
+        <Link to={logoTarget} className="flex w-fit items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pine text-lime">
             <Feather size={20} />
           </span>
           <h1 className="text-2xl font-semibold text-night">Ornio</h1>
-        </div>
+        </Link>
         <h2 className="ornio-logo text-lg font-medium">
           {jeRegistrace ? 'Vytvořit účet' : 'Přihlášení'}
         </h2>
