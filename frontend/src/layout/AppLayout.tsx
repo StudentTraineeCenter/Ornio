@@ -18,14 +18,46 @@ export default function AppLayout() {
           <Sidebar />
         </aside>
 
-        <main
-          className={`min-w-0 flex-1 overflow-y-auto md:block ${
+        <div
+          className={`ornio-terrain relative isolate min-w-0 flex-1 overflow-hidden md:block ${
             jeDetail ? 'block' : 'hidden'
           }`}
         >
-          <Outlet />
-        </main>
+          <ContourLines />
+          <main className="h-full overflow-y-auto">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
+  )
+}
+
+export function ContourLines() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="ornio-contours pointer-events-none absolute inset-0 -z-10 size-full"
+      fill="none"
+      stroke="currentColor"
+    >
+      <defs>
+        <g id="ornio-hill">
+          {Array.from({ length: 16 }, (_, i) => (
+            <path
+              key={i}
+              transform={`scale(${1 - i * 0.058})`}
+              vectorEffect="non-scaling-stroke"
+              strokeWidth={i % 5 === 0 ? 1.4 : 0.85}
+              d="M-570 -10 C-550 90 -425 42 -372 110 S-350 240 -235 222 S-160 340 -92 372 Q-34 400 12 383"
+            />
+          ))}
+        </g>
+      </defs>
+      <use href="#ornio-hill" x="100%" />
+      <g transform="rotate(180)">
+        <use href="#ornio-hill" y="-100%" />
+      </g>
+    </svg>
   )
 }

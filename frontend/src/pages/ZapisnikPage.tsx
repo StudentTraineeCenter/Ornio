@@ -2,13 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams, useNavigate } from 'react-router-dom'
-import {
-  addSpatreni,
-  deleteSpatreni,
-  deleteZapisnik,
-  getPtaky,
-  getZapisnik,
-} from '../api'
+import { addSpatreni, deleteSpatreni, deleteZapisnik, getPtaky, getZapisnik } from '../api'
 import { cas, datum } from '../lib/format'
 import type { SpatreniInput, UUID, Viditelnost } from '../types'
 
@@ -39,10 +33,13 @@ export default function ZapisnikPage() {
   })
 
   const smazatSpatreni = useMutation({
-    mutationFn: (spatreniId: UUID) =>
-      deleteSpatreni(zapisnikId as UUID, spatreniId),
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['zapisnik', zapisnikId] })
+    mutationFn: ({ tripId, sightingId }: { tripId: UUID; sightingId: UUID }) =>
+      deleteSpatreni(tripId, sightingId),
+    onSuccess: async (_, { tripId }) => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['zapisnik', tripId] }),
+        qc.invalidateQueries({ queryKey: ['zapisniky'] }),
+      ])
     },
   })
 
@@ -51,7 +48,7 @@ export default function ZapisnikPage() {
     return <p className="p-6 text-red-700">Výlet se nepodařilo načíst.</p>
 
   return (
-    <article className="mx-auto max-w-3xl p-4 md:p-8">
+    <article className="mx-auto max-w-5xl p-4 md:p-8">
       <Link
         to="/denik"
         className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-fern md:hidden"
@@ -60,12 +57,12 @@ export default function ZapisnikPage() {
         Zpět na výlety
       </Link>
 
-      <header className="ornio-detail-header mb-8 rounded-2xl bg-pine p-6 text-cream md:p-8">
+      <header className="ornio-detail-header mb-6 rounded-2xl p-6 text-white md:p-8">
         <span className="inline-block rounded-full bg-lime px-3 py-1 text-xs font-medium text-pine">
           {viditelnostText[data.viditelnost]}
         </span>
-        <h2 className="mt-3 text-3xl font-semibold text-cream md:text-4xl">{data.nazev}</h2>
-        <div className="mt-4 space-y-1.5 text-cream/90">
+        <h2 className="mt-3 break-words text-3xl md:text-4xl lg:text-5xl">{data.nazev}</h2>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <p className="flex items-center gap-2">
             <CalendarDays size={18} className="text-lime" />
             {datum(data.cas_od)}, {cas(data.cas_od)}–{cas(data.cas_do)}
@@ -78,19 +75,16 @@ export default function ZapisnikPage() {
       </header>
 
       <section className="mb-8">
-        <h3 className="mb-3 text-2xl font-semibold text-fern">Co jsem viděl</h3>
+        <h3 className="mb-3 font-sans text-lg font-semibold text-night">Pozorování <span className="ml-1 text-sm text-muted">({data.spatreni.length})</span></h3>
         {data.spatreni.length === 0 ? (
           <p className="text-muted">Zatím žádná spatření.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white/60">
             {data.spatreni.map((s) => (
-              <li
-                key={s.id}
-                className="flex items-center rounded-xl border border-line bg-white/60 pr-2 transition hover:border-moss hover:bg-lime/40"
-              >
+              <li key={s.id} className="flex items-center pr-2">
                 <Link
                   to={`/encyklopedie/${s.ptak_id}`}
-                  className="group flex min-w-0 flex-1 items-center gap-4 px-4 py-3 no-underline"
+                  className="group flex min-w-0 flex-1 items-center gap-2 break-words px-3 py-4 sm:gap-4 sm:px-4 no-underline transition hover:border-moss hover:bg-lime/40"
                 >
                   <span className="w-12 shrink-0 text-sm font-medium tabular-nums text-muted">
                     {cas(s.cas_pozorovani)}
@@ -111,36 +105,30 @@ export default function ZapisnikPage() {
                 </Link>
                 <button
                   type="button"
-                  aria-label={`Smazat spatření: ${s.ptak.nazev_cz}`}
                   title="Smazat spatření"
+                  aria-label={`Smazat spatření: ${s.ptak.nazev_cz} v ${cas(s.cas_pozorovani)}`}
+                  className="grid size-11 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-red-100 hover:text-red-800 disabled:opacity-50"
                   disabled={smazatSpatreni.isPending}
                   onClick={() => {
-                    if (
-                      window.confirm(
-                        `Opravdu smazat spatření druhu ${s.ptak.nazev_cz}?`,
-                      )
-                    ) {
-                      smazatSpatreni.mutate(s.id)
+                    if (window.confirm(`Smazat spatření „${s.ptak.nazev_cz}“ v ${cas(s.cas_pozorovani)}? Tuto akci nelze vrátit.`)) {
+                      smazatSpatreni.mutate({ tripId: data.id, sightingId: s.id })
                     }
                   }}
-                  className="shrink-0 rounded-lg p-2 text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Trash2 size={18} />
+                  <Trash2 size={17} />
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {smazatSpatreni.isError && (
-          <p className="mt-3 text-sm text-red-700">
-            Spatření se nepodařilo smazat.
-          </p>
+        {smazatSpatreni.isError && smazatSpatreni.variables.tripId === data.id && (
+          <p role="alert" className="mt-3 text-sm text-night">Spatření se nepodařilo smazat. Zkuste to znovu.</p>
         )}
         <PridatSpatreni zapisnikId={data.id} datum={data.cas_od.slice(0, 10)} />
       </section>
 
       <section>
-        <h3 className="mb-3 text-2xl font-semibold text-fern">Poznámky</h3>
+        <h3 className="mb-3 font-sans text-lg font-semibold text-night">Poznámky</h3>
         <p className="whitespace-pre-line rounded-xl border border-line bg-white/60 p-4 leading-relaxed">
           {data.poznamky || 'Bez poznámek.'}
         </p>

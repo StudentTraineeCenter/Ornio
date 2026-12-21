@@ -14,7 +14,8 @@ export default function DruhSearch() {
 
   return (
     <div>
-      <div className="sticky top-0 border-b border-line bg-sand p-3">
+      <div className="sticky top-0 border-b border-line bg-sand p-4">
+        <h2 className="mb-3 text-xl">Druhy ptáků</h2>
         <div className="relative">
           <Search
             size={16}
@@ -22,6 +23,7 @@ export default function DruhSearch() {
           />
           <input
             type="search"
+            aria-label="Hledat druh"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Hledat druh..."
@@ -40,7 +42,7 @@ export default function DruhSearch() {
         <p className="p-5 text-sm text-muted">Nic nenalezeno.</p>
       )}
 
-      <ul className="space-y-1.5 p-3">
+      <ul className="space-y-1 p-3">
         {data?.map((d) => (
           <li key={d.id}>
             <NavLink
@@ -48,7 +50,7 @@ export default function DruhSearch() {
               className={({ isActive }) =>
                 `block rounded-xl border px-3 py-2.5 transition ${
                   isActive
-                    ? 'ornio-selected-nav border-moss bg-lime text-pine'
+                    ? 'ornio-selected-nav border-transparent bg-[#d6e7d7] text-[#123e33] shadow-sm'
                     : 'border-transparent hover:border-line hover:bg-cream'
                 }`
               }
