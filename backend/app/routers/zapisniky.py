@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
@@ -55,20 +55,35 @@ def detail_zapisniku(
     return vylet
 
 
+def validate_window(start, end, sightings):
+    if any(t.tzinfo is None for t in (start, end, *(s.cas_pozorovani for s in sightings))):
+        raise HTTPException(422, "Chybí časové pásmo.")
+    if end < start or any(not start <= s.cas_pozorovani <= end for s in sightings):
+        raise HTTPException(422, "Čas spatření musí být v rozmezí výletu.")
+
+
+def trip_location(db, data, user):
+    validate_window(data.cas_od, data.cas_do, data.spatreni)
+    if data.location and not data.lokalita_id:
+        return Lokality(**data.location.model_dump(), owner_id=user.id, okres="", typ_biotopu="")
+    if data.lokalita_id and not data.location:
+        location = db.get(Lokality, data.lokalita_id)
+        if location and location.owner_id in (None, user.id):
+            return location
+    raise HTTPException(422, "Neplatná lokalita.")
+
+
 @router.post("", response_model=ZapisnikDetailOut, status_code=201)
 def vytvor_zapisnik(
     data: ZapisnikCreate,
     db: Session = Depends(get_db),
     aktualni_user: Users = Depends(get_current_user),
 ):
-    if data.cas_do < data.cas_od:
-        raise HTTPException(status_code=422, detail="Konec výletu je před začátkem")
-    if db.get(Lokality, data.lokalita_id) is None:
-        raise HTTPException(status_code=404, detail="Lokalita nenalezena")
+    location = trip_location(db, data, aktualni_user)
 
     zapisnik = Zapisnik(
         user_id=aktualni_user.id,
-        lokalita_id=data.lokalita_id,
+        lokalita=location,
         nazev=data.nazev,
         cas_od=data.cas_od,
         cas_do=data.cas_do,
@@ -94,6 +109,15 @@ def vytvor_zapisnik(
     return zapisnik
 
 
+def remove_unused_point(db, location_id, owner_id):
+    db.flush()
+    db.execute(delete(Lokality).where(
+        Lokality.id == location_id,
+        Lokality.owner_id == owner_id,
+        ~select(Zapisnik.id).where(Zapisnik.lokalita_id == location_id).exists(),
+    ).execution_options(synchronize_session=False))
+
+
 def najdi_vlastni_zapisnik(db: Session, zapisnik_id: uuid.UUID, user: Users) -> Zapisnik:
     zapisnik = db.get(Zapisnik, zapisnik_id)
     if zapisnik is None or zapisnik.user_id != user.id:
@@ -109,19 +133,15 @@ def uprav_zapisnik(
     aktualni_user: Users = Depends(get_current_user),
 ):
     zapisnik = najdi_vlastni_zapisnik(db, zapisnik_id, aktualni_user)
-    if data.cas_do < data.cas_od:
-        raise HTTPException(
-            status_code=422, detail="Konec výletu je před začátkem"
-        )
-    if db.get(Lokality, data.lokalita_id) is None:
-        raise HTTPException(status_code=404, detail="Lokalita nenalezena")
+    location = trip_location(db, data, aktualni_user)
 
     for spatreni in data.spatreni:
         if db.get(Ptaky, spatreni.ptak_id) is None:
             raise HTTPException(status_code=404, detail="Pták nenalezen")
 
     zapisnik.nazev = data.nazev
-    zapisnik.lokalita_id = data.lokalita_id
+    previous_location_id = zapisnik.lokalita_id
+    zapisnik.lokalita = location
     zapisnik.cas_od = data.cas_od
     zapisnik.cas_do = data.cas_do
     zapisnik.poznamky = data.poznamky
@@ -136,6 +156,7 @@ def uprav_zapisnik(
         )
         for spatreni in data.spatreni
     )
+    remove_unused_point(db, previous_location_id, aktualni_user.id)
     db.commit()
     db.refresh(zapisnik)
     return zapisnik
@@ -153,6 +174,7 @@ def pridej_spatreni(
     aktualni_user: Users = Depends(get_current_user),
 ):
     zapisnik = najdi_vlastni_zapisnik(db, zapisnik_id, aktualni_user)
+    validate_window(zapisnik.cas_od, zapisnik.cas_do, [data])
     if db.get(Ptaky, data.ptak_id) is None:
         raise HTTPException(status_code=404, detail="Pták nenalezen")
 
@@ -201,5 +223,6 @@ def smaz_zapisnik(
 ):
     vylet = najdi_vlastni_zapisnik(db, zapisnik_id, aktualni_user)
     db.delete(vylet)
+    remove_unused_point(db, vylet.lokalita_id, aktualni_user.id)
     db.commit()
 

@@ -25,8 +25,8 @@ export interface Lokalita {
   id: UUID
   nazev: string
   okres: string
-  gps_lat: number
-  gps_lon: number
+  gps_lat: number | null
+  gps_lon: number | null
   typ_biotopu: string
 }
 
@@ -76,9 +76,12 @@ export interface SpatreniInput{
   poznamka: string
 }
 
+export type MapPoint = { gps_lat: number; gps_lon: number; nazev: string }
+
 export interface ZapisnikInput{
   nazev: string
-  lokalita_id: UUID
+  lokalita_id?: UUID
+  location?: MapPoint
   cas_od: string
   cas_do: string
   poznamky: string

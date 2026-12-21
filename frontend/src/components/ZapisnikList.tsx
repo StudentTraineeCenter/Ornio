@@ -2,7 +2,7 @@ import { MapPin } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { NavLink } from 'react-router-dom'
 import { getZapisniky } from '../api'
-import { denMesic } from '../lib/format'
+import { denMesic, datePart, datum } from '../lib/format'
 
 export default function ZapisnikList() {
   const { data, isLoading, isError } = useQuery({
@@ -44,6 +44,8 @@ export default function ZapisnikList() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{z.nazev}</span>
+                {datePart(z.cas_od) !== datePart(z.cas_do) &&
+                  <span className="block text-xs text-muted">{datum(z.cas_od)} – {datum(z.cas_do)}</span>}
                 <span className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted">
                   <MapPin size={13} className="shrink-0" />
                   <span className="truncate">{z.lokalita.nazev}</span>
