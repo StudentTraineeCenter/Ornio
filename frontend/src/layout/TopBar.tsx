@@ -1,5 +1,8 @@
 import { BookOpen, Feather, Library, Menu, Moon, Sun, X } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { clearToken } from '../api/client'
+import { useMe } from '../auth/useMe'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 
 const prepinac = ({ isActive }: { isActive: boolean }) =>
@@ -10,6 +13,16 @@ const prepinac = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export default function TopBar() {
+  const { data: user } = useMe()
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+
+  function odhlasit() {
+    clearToken()
+    qc.clear()
+    navigate('/prihlaseni')
+  }
+
   const [otevreno, setOtevreno] = useState(false)
   const [tmavyRezim, setTmavyRezim] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -22,10 +35,10 @@ export default function TopBar() {
   }, [tmavyRezim])
 
   return (
-    <header className="relative z-10 shrink-0 bg-[#123e33] text-white">
-      <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
+    <header className="relative z-10 shrink-0 ornio-topbar text-white">
+      <div className="flex items-center justify-between gap-1 px-2 py-3 md:px-6">
         <NavLink to="/denik" className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#31572c] text-[#ecf39e]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#d1eee3]">
             <Feather size={20} />
           </span>
           <span className="ornio-logo text-2xl font-semibold text-white">Ornio</span>
@@ -42,7 +55,7 @@ export default function TopBar() {
           </NavLink>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             className="rounded-lg p-2 transition hover:bg-white/10"
@@ -61,6 +74,37 @@ export default function TopBar() {
           >
             {otevreno ? <X size={20} /> : <Menu size={20} />}
           </button>
+          {user ? (
+            <details
+              className="relative"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.currentTarget.open = false
+                  event.currentTarget.querySelector('summary')?.focus()
+                }
+              }}
+            >
+              <summary
+                aria-label={`Profil: ${user.username}`}
+                className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-[#deebdc] text-sm font-semibold text-[#123e33]"
+              >
+                {user.username.slice(0, 2).toLocaleUpperCase('cs')}
+              </summary>
+              <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-line bg-cream p-3 text-sm text-night shadow-lg">
+                <p className="truncate border-b border-line pb-2 font-semibold">{user.username}</p>
+                <button type="button" className="mt-2 w-full rounded-lg p-2 text-left hover:bg-sand" onClick={odhlasit}>
+                  Odhlásit
+                </button>
+              </div>
+            </details>
+          ) : (
+            <NavLink to="/prihlaseni" className="rounded-lg px-2 py-2 text-sm hover:bg-white/10">
+              Přihlásit se
+            </NavLink>
+          )}
         </div>
       </div>
 

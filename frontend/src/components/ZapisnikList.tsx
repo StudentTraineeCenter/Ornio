@@ -21,7 +21,7 @@ export default function ZapisnikList() {
     )
 
   return (
-    <ul className="space-y-1.5 p-3">
+    <ul className="space-y-1 p-3">
       {data.map((z) => {
         const { den, mesic } = denMesic(z.cas_od)
         return (
@@ -31,14 +31,14 @@ export default function ZapisnikList() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl border px-3 py-2.5 transition ${
                   isActive
-                    ? 'ornio-selected-nav border-moss bg-lime text-pine'
+                    ? 'ornio-selected-nav border-transparent bg-[#d6e7d7] text-[#123e33] shadow-sm'
                     : 'border-transparent hover:border-line hover:bg-cream'
                 }`
               }
             >
-              <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-pine text-cream">
-                <span className="text-lg font-semibold leading-none text-lime">{den}</span>
-                <span className="mt-0.5 text-[10px] uppercase leading-none tracking-wide text-lime">
+              <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border border-line bg-cream text-fern">
+                <span className="text-lg font-semibold leading-none text-fern">{den}</span>
+                <span className="mt-0.5 text-[10px] uppercase leading-none tracking-wide text-fern">
                   {mesic}
                 </span>
               </span>

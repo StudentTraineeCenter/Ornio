@@ -12,7 +12,7 @@
   --color-night: #193e34;
   --color-cream: #faf8ef;
 
-  /* Odvozené odstíny */
+  /* OdvozenĂ© odstĂ­ny */
   --color-sand: #eff1e8;
   --color-line: #d7dfd4;
   --color-muted: #566a4f;
@@ -20,16 +20,16 @@
 }
 
 :root.dark {
-  --color-lime: #d7ed9b;
-  --color-moss: #a9cf72;
-  --color-fern: #9fd06f;
-  --color-pine: #24452a;
-  --color-night: #edf4df;
-  --color-cream: #111a13;
-  --color-sand: #1b2b1d;
-  --color-line: #49674d;
-  --color-muted: #c1d0bc;
-  --color-on-dark: #edf4df;
+  --color-lime: #d1eee3;
+  --color-moss: #78bda9;
+  --color-fern: #98d9c4;
+  --color-pine: #205b4d;
+  --color-night: #eff9f5;
+  --color-cream: #0b1c19;
+  --color-sand: #102e28;
+  --color-line: #33584f;
+  --color-muted: #b1cec5;
+  --color-on-dark: #eff9f5;
   color-scheme: dark;
 }
 
@@ -82,19 +82,53 @@ a.bg-night {
 
 :root.dark .bg-white\/60,
 :root.dark .bg-white\/70 {
-  background-color: color-mix(in srgb, #243827 88%, transparent);
+  background-color: color-mix(in srgb, #15352e 88%, transparent);
 }
 
 :root.dark .ornio-logo {
   color: var(--color-lime);
 }
 
-:root.dark .border-r.bg-sand {
-  background-color: #19291b;
+.ornio-terrain {
+  --terrain-glow: #98c6b0;
+  --terrain-ink: #235b48;
+  --contour-opacity: 0.1;
+  background:
+    radial-gradient(ellipse 75% 68% at 100% 0%, var(--terrain-glow), transparent),
+    radial-gradient(ellipse 65% 60% at 0% 100%, var(--terrain-glow), transparent),
+    var(--color-cream);
+}
+
+:root.dark .ornio-terrain {
+  --terrain-glow: #15463d;
+  --terrain-ink: #a1e4ce;
+  --contour-opacity: 0.06;
+}
+
+.ornio-contours {
+  color: var(--terrain-ink);
+  opacity: var(--contour-opacity);
+  mask-image:
+    radial-gradient(ellipse 58% 65% at 100% 0%, black 30%, transparent),
+    radial-gradient(ellipse 58% 65% at 0% 100%, black 30%, transparent);
+}
+
+.ornio-topbar {
+  background: linear-gradient(105deg, #0d332b, #123e33 45%, #206052);
+}
+
+.ornio-detail-header,
+.ornio-form-header {
+  background: linear-gradient(115deg, #103a31, #195346 58%, #327564);
+}
+
+:root.dark .ornio-detail-header,
+:root.dark .ornio-form-header {
+  background: linear-gradient(115deg, #0e342c, #16483d 58%, #246153);
 }
 
 :root.dark .bg-lime\/50 {
-  background-color: #2b4128;
+  background-color: #194238;
 }
 
 :root.dark .bg-lime\/50 h3 {
@@ -103,15 +137,17 @@ a.bg-night {
 
 :root.dark .bg-lime\/50 a:hover,
 :root.dark .bg-lime\/50 a:focus-visible {
-  background-color: #3b5935;
+  background-color: #265b4e;
 }
 
 :root.dark .ornio-selected-nav {
-  color: #17311c !important;
+  background-color: #205347;
+  border-color: #438975;
+  color: var(--color-night);
 }
 
 :root.dark .ornio-selected-nav .text-muted {
-  color: #31572c !important;
+  color: var(--color-muted);
 }
 
 .ornio-detail-header h2 {

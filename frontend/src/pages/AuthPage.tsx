@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { ContourLines } from '../layout/AppLayout'
 import { Feather } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
@@ -43,7 +44,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream p-4">
+    <div className="ornio-terrain relative isolate flex min-h-screen items-center justify-center p-4">
+      <ContourLines />
       <form
         onSubmit={onSubmit}
         className="w-full max-w-sm space-y-4 rounded-2xl border border-line bg-sand p-6"
@@ -52,7 +54,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pine text-lime">
             <Feather size={20} />
           </span>
-          <h1 className="text-2xl font-semibold text-pine">Ornio</h1>
+          <h1 className="text-2xl font-semibold text-night">Ornio</h1>
         </div>
         <h2 className="text-lg font-medium">
           {jeRegistrace ? 'Vytvořit účet' : 'Přihlášení'}
@@ -89,7 +91,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <button
           type="submit"
           disabled={odeslat.isPending}
-          className="w-full rounded-xl bg-pine px-4 py-2.5 text-sm font-medium text-cream transition hover:bg-night disabled:opacity-60"
+          className="w-full rounded-xl bg-pine px-4 py-2.5 text-sm font-medium text-cream transition hover:brightness-110 disabled:opacity-60"
         >
           {odeslat.isPending
             ? 'Chvilku...'

@@ -173,7 +173,7 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
   const zpet = id ? `/denik/${id}` : '/denik'
 
   return (
-    <form onSubmit={odeslat} className="mx-auto max-w-3xl p-4 md:p-8">
+    <form onSubmit={odeslat} className="mx-auto max-w-5xl p-4 md:p-8">
       <Link
         to={zpet}
         className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-fern"
@@ -182,11 +182,11 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
         Zpět
       </Link>
 
-      <h2 className="mb-6 text-3xl font-semibold text-fern">
+      <h2 className="ornio-form-header mb-6 rounded-2xl p-6 text-3xl text-white md:p-8">
         {id ? 'Upravit výlet' : 'Nový výlet'}
       </h2>
 
-      <div className="space-y-5">
+      <div className="space-y-5 rounded-2xl border border-line bg-white/60 p-4 md:p-6">
         <Popisek text="Název výletu">
           <input
             className={pole}
@@ -262,7 +262,7 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
 
         {id && (
           <section>
-            <h3 className="mb-3 text-2xl font-semibold text-fern">Co jsem viděl</h3>
+            <h3 className="mb-3 font-sans text-lg font-semibold text-night">Pozorování</h3>
 
             <datalist id="ptaky-nabidka">
               {ptaky?.map((d) => (

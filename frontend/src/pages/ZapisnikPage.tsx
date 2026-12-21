@@ -37,7 +37,7 @@ export default function ZapisnikPage() {
     return <p className="p-6 text-red-700">Výlet se nepodařilo načíst.</p>
 
   return (
-    <article className="mx-auto max-w-3xl p-4 md:p-8">
+    <article className="mx-auto max-w-5xl p-4 md:p-8">
       <Link
         to="/denik"
         className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-fern md:hidden"
@@ -46,12 +46,12 @@ export default function ZapisnikPage() {
         Zpět na výlety
       </Link>
 
-      <header className="ornio-detail-header mb-8 rounded-2xl bg-pine p-6 text-cream md:p-8">
+      <header className="ornio-detail-header mb-6 rounded-2xl p-6 text-white md:p-8">
         <span className="inline-block rounded-full bg-lime px-3 py-1 text-xs font-medium text-pine">
           {viditelnostText[data.viditelnost]}
         </span>
-        <h2 className="mt-3 text-3xl font-semibold text-cream md:text-4xl">{data.nazev}</h2>
-        <div className="mt-4 space-y-1.5 text-cream/90">
+        <h2 className="mt-3 break-words text-3xl md:text-4xl lg:text-5xl">{data.nazev}</h2>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <p className="flex items-center gap-2">
             <CalendarDays size={18} className="text-lime" />
             {datum(data.cas_od)}, {cas(data.cas_od)}–{cas(data.cas_do)}
@@ -64,16 +64,16 @@ export default function ZapisnikPage() {
       </header>
 
       <section className="mb-8">
-        <h3 className="mb-3 text-2xl font-semibold text-fern">Co jsem viděl</h3>
+        <h3 className="mb-3 font-sans text-lg font-semibold text-night">Pozorování <span className="ml-1 text-sm text-muted">({data.spatreni.length})</span></h3>
         {data.spatreni.length === 0 ? (
           <p className="text-muted">Zatím žádná spatření.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white/60">
             {data.spatreni.map((s) => (
               <li key={s.id}>
                 <Link
                   to={`/encyklopedie/${s.ptak_id}`}
-                  className="group flex items-center gap-4 rounded-xl border border-line bg-white/60 px-4 py-3 no-underline transition hover:border-moss hover:bg-lime/40"
+                  className="group flex items-center gap-4 px-4 py-4 no-underline transition hover:border-moss hover:bg-lime/40"
                 >
                   <span className="w-12 shrink-0 text-sm font-medium tabular-nums text-muted">
                     {cas(s.cas_pozorovani)}
@@ -100,7 +100,7 @@ export default function ZapisnikPage() {
       </section>
 
       <section>
-        <h3 className="mb-3 text-2xl font-semibold text-fern">Poznámky</h3>
+        <h3 className="mb-3 font-sans text-lg font-semibold text-night">Poznámky</h3>
         <p className="whitespace-pre-line rounded-xl border border-line bg-white/60 p-4 leading-relaxed">
           {data.poznamky || 'Bez poznámek.'}
         </p>
