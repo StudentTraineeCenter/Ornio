@@ -1,4 +1,9 @@
-const datePart = (value: string) => value.slice(0, 10)
+export function localTime(value: string) {
+  const date = new Date(value)
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
+export const datePart = (value: string) => localTime(value).slice(0, 10)
 
 const asDate = (value: string) => {
   const date = new Date(`${datePart(value)}T00:00:00`)
@@ -6,8 +11,7 @@ const asDate = (value: string) => {
 }
 
 export function cas(value: string) {
-  const match = value.match(/T(\d{2}:\d{2})/)
-  return match?.[1] ?? ''
+  return localTime(value).slice(11)
 }
 
 export function datum(value: string) {

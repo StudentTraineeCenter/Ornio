@@ -5,7 +5,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   createZapisnik,
   getPtaky,
-  getLokality,
   getZapisnik,
   updateZapisnik,
 } from '../api'
@@ -15,6 +14,10 @@ import type {
   ZapisnikDetail,
   ZapisnikInput,
 } from '../types'
+
+import TripMap from '../components/TripMap'
+import { localTime } from '../lib/format'
+import type { MapPoint } from '../types'
 
 interface Radek {
   key: string
@@ -27,7 +30,7 @@ interface Radek {
 interface FormState {
   nazev: string
   lokalita_id: UUID | ''
-  datum: string
+  location?: MapPoint
   od: string
   dokdy: string
   poznamky: string
@@ -46,9 +49,8 @@ const novyRadek = (cas: string): Radek => ({
 const prazdny = (): FormState => ({
   nazev: '',
   lokalita_id: '',
-  datum: new Date().toLocaleDateString('sv-SE'), // formát RRRR-MM-DD
-  od: '08:00',
-  dokdy: '10:00',
+  od: localTime(new Date().toISOString()).slice(0, 10) + 'T08:00',
+  dokdy: localTime(new Date().toISOString()).slice(0, 10) + 'T10:00',
   poznamky: '',
   viditelnost: 'soukromy',
   radky: [],
@@ -57,16 +59,18 @@ const prazdny = (): FormState => ({
 const zDetailu = (z: ZapisnikDetail): FormState => ({
   nazev: z.nazev,
   lokalita_id: z.lokalita_id,
-  datum: z.cas_od.slice(0, 10),
-  od: z.cas_od.slice(11, 16),
-  dokdy: z.cas_do.slice(11, 16),
+  location: z.lokalita.gps_lat != null && z.lokalita.gps_lon != null
+    ? { gps_lat: z.lokalita.gps_lat, gps_lon: z.lokalita.gps_lon, nazev: z.lokalita.nazev }
+    : undefined,
+  od: localTime(z.cas_od),
+  dokdy: localTime(z.cas_do),
   poznamky: z.poznamky,
   viditelnost: z.viditelnost,
   radky: z.spatreni.map((s) => ({
     key: s.id,
     ptakText: s.ptak.nazev_cz,
     ptak_id: s.ptak_id,
-    cas: s.cas_pozorovani.slice(11, 16),
+    cas: localTime(s.cas_pozorovani),
     poznamka: s.poznamka,
   })),
 })
@@ -102,10 +106,7 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
   const navigate = useNavigate()
   const qc = useQueryClient()
 
-  const { data: lokality } = useQuery({
-    queryKey: ['lokality'],
-    queryFn: getLokality,
-  })
+  const [initialPoint] = useState(initial.location)
   const { data: ptaky } = useQuery({
     queryKey: ['ptaky', ''],
     queryFn: () => getPtaky(''),
@@ -147,24 +148,26 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
   const odeslat = (e: FormEvent) => {
     e.preventDefault()
     if (!f.nazev.trim()) return setChyba('Vyplň název výletu.')
-    if (!f.lokalita_id) return setChyba('Vyber lokalitu.')
-    if (!f.datum) return setChyba('Vyber datum.')
+    if (!f.lokalita_id && !f.location) return setChyba('Vyber lokalitu na mapě.')
+    if (!f.od || !f.dokdy) return setChyba('Vyber začátek a konec.')
+    if (f.radky.some(r => !r.cas || r.cas < f.od || r.cas > f.dokdy))
+      return setChyba('Spatření musí být v rozmezí výletu.')
     if (f.dokdy < f.od)
       return setChyba('Konec výletu nemůže být před jeho začátkem.')
-    if (id && f.radky.some((r) => !r.ptak_id))
+    if (f.radky.some((r) => !r.ptak_id))
       return setChyba('U každého spatření vyber druh z nabídky.')
 
     setChyba('')
     ulozit.mutate({
       nazev: f.nazev.trim(),
-      lokalita_id: f.lokalita_id,
-      cas_od: `${f.datum}T${f.od}:00`,
-      cas_do: `${f.datum}T${f.dokdy}:00`,
+      ...(f.lokalita_id ? { lokalita_id: f.lokalita_id } : { location: f.location }),
+      cas_od: new Date(f.od).toISOString(),
+      cas_do: new Date(f.dokdy).toISOString(),
       poznamky: f.poznamky,
       viditelnost: f.viditelnost,
       spatreni: f.radky.map((r) => ({
         ptak_id: r.ptak_id as UUID,
-        cas_pozorovani: `${f.datum}T${r.cas}:00`,
+        cas_pozorovani: new Date(r.cas).toISOString(),
         poznamka: r.poznamka,
       })),
     })
@@ -196,42 +199,28 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
           />
         </Popisek>
 
-        <Popisek text="Lokalita">
-          <select
-            className={pole}
-            value={f.lokalita_id}
-            onChange={(e) => nastav('lokalita_id', e.target.value as UUID)}
-          >
-            <option value="">Vyber lokalitu...</option>
-            {lokality?.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.nazev} ({l.okres})
-              </option>
-            ))}
-          </select>
-        </Popisek>
+        <TripMap initial={initialPoint} onChange={location =>
+          setF(prev => ({ ...prev, lokalita_id: '', location: location ?? undefined }))
+        } />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Popisek text="Datum">
-            <input
-              type="date"
-              className={pole}
-              value={f.datum}
-              onChange={(e) => nastav('datum', e.target.value)}
-            />
-          </Popisek>
+        <div className="grid gap-4 sm:grid-cols-2">
           <Popisek text="Od">
             <input
-              type="time"
+              type="datetime-local" required
               className={pole}
               value={f.od}
-              onChange={(e) => nastav('od', e.target.value)}
+              onChange={(e) => {
+                const od = e.target.value
+                const sameDay = f.od.slice(0, 10) === f.dokdy.slice(0, 10)
+                setF({ ...f, od, dokdy: sameDay && od ? od.slice(0, 10) + f.dokdy.slice(10) : f.dokdy })
+              }}
             />
           </Popisek>
           <Popisek text="Do">
             <input
-              type="time"
+              type="datetime-local" required
               className={pole}
+              min={f.od}
               value={f.dokdy}
               onChange={(e) => nastav('dokdy', e.target.value)}
             />
@@ -276,7 +265,7 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
                   key={r.key}
                   className="rounded-xl border border-line bg-white/60 p-3"
                 >
-                  <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <input
                       list="ptaky-nabidka"
                       className={`${pole} ${
@@ -287,8 +276,9 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
                       placeholder="Druh (začni psát...)"
                     />
                     <input
-                      type="time"
+                      type="datetime-local" required
                       className={pole}
+                      min={f.od} max={f.dokdy}
                       value={r.cas}
                       onChange={(e) => zmenRadek(r.key, { cas: e.target.value })}
                     />
