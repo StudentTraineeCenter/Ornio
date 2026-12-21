@@ -102,9 +102,16 @@ class SpatreniCreate(BaseModel):
     poznamka: str = ""
 
 
+class MapPoint(BaseModel):
+    gps_lat: float = Field(ge=-90, le=90)
+    gps_lon: float = Field(ge=-180, le=180)
+    nazev: str = Field(min_length=1, max_length=150)
+
+
 class ZapisnikCreate(BaseModel):
     nazev: str = Field(min_length=1, max_length=200)
-    lokalita_id: uuid.UUID
+    lokalita_id: uuid.UUID | None = None
+    location: MapPoint | None = None
     cas_od: datetime
     cas_do: datetime
     poznamky: str = ""

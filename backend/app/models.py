@@ -45,6 +45,7 @@ class Ptaky(Base):
     typ_ptaka: Mapped["TypyPtaku"] = relationship()
 
 class Lokality(Base):
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     __tablename__ = "lokality"
 
     id: Mapped[uuid.UUID] = mapped_column(

@@ -1,9 +1,10 @@
+import { DateTimePicker } from './ZapisnikFormPage'
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { addSpatreni, deleteSpatreni, deleteZapisnik, getPtaky, getZapisnik } from '../api'
-import { cas, datum } from '../lib/format'
+import { cas, datum, datePart, localTime } from '../lib/format'
 import type { SpatreniInput, UUID, Viditelnost } from '../types'
 
 const viditelnostText: Record<Viditelnost, string> = {
@@ -63,13 +64,15 @@ export default function ZapisnikPage() {
         </span>
         <h2 className="mt-3 break-words text-3xl md:text-4xl lg:text-5xl">{data.nazev}</h2>
         <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <p className="flex items-center gap-2">
+          <p className="flex flex-wrap items-center gap-2">
             <CalendarDays size={18} className="text-lime" />
-            {datum(data.cas_od)}, {cas(data.cas_od)}–{cas(data.cas_do)}
+            {datum(data.cas_od)}, {cas(data.cas_od)} – {datePart(data.cas_od) !== datePart(data.cas_do) && datum(data.cas_do) + ", "}{cas(data.cas_do)}
           </p>
-          <p className="flex items-center gap-2">
+          <p className="flex flex-wrap items-center gap-2">
             <MapPin size={18} className="text-lime" />
-            {data.lokalita.nazev}, okr. {data.lokalita.okres}
+            {data.lokalita.nazev}
+            {data.lokalita.gps_lat != null && data.lokalita.gps_lon != null &&
+              <span className="tabular-nums">· {data.lokalita.gps_lat.toFixed(5)}, {data.lokalita.gps_lon.toFixed(5)}</span>}
           </p>
         </div>
       </header>
@@ -80,13 +83,14 @@ export default function ZapisnikPage() {
           <p className="text-muted">Zatím žádná spatření.</p>
         ) : (
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white/60">
-            {data.spatreni.map((s) => (
+            {[...data.spatreni].sort((a, b) => Date.parse(a.cas_pozorovani) - Date.parse(b.cas_pozorovani)).map((s) => (
               <li key={s.id} className="flex items-center pr-2">
                 <Link
                   to={`/encyklopedie/${s.ptak_id}`}
                   className="group flex min-w-0 flex-1 items-center gap-2 break-words px-3 py-4 sm:gap-4 sm:px-4 no-underline transition hover:border-moss hover:bg-lime/40"
                 >
                   <span className="w-12 shrink-0 text-sm font-medium tabular-nums text-muted">
+                    {datePart(data.cas_od) !== datePart(data.cas_do) && <span className="block text-xs">{datum(s.cas_pozorovani)}</span>}
                     {cas(s.cas_pozorovani)}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -124,7 +128,7 @@ export default function ZapisnikPage() {
         {smazatSpatreni.isError && smazatSpatreni.variables.tripId === data.id && (
           <p role="alert" className="mt-3 text-sm text-night">Spatření se nepodařilo smazat. Zkuste to znovu.</p>
         )}
-        <PridatSpatreni zapisnikId={data.id} datum={data.cas_od.slice(0, 10)} />
+        <PridatSpatreni zapisnikId={data.id} key={data.id + data.cas_od} start={localTime(data.cas_od)} end={localTime(data.cas_do)} />
       </section>
 
       <section>
@@ -159,14 +163,15 @@ export default function ZapisnikPage() {
 
 function PridatSpatreni({
   zapisnikId,
-  datum,
+  start, end,
 }: {
   zapisnikId: UUID
-  datum: string
+  start: string
+  end: string
 }) {
   const [otevreno, setOtevreno] = useState(false)
   const [ptakId, setPtakId] = useState<UUID | ''>('')
-  const [casPozorovani, setCasPozorovani] = useState('08:00')
+  const [casPozorovani, setCasPozorovani] = useState(start)
   const [poznamka, setPoznamka] = useState('')
   const [chyba, setChyba] = useState('')
   const queryClient = useQueryClient()
@@ -195,9 +200,13 @@ function PridatSpatreni({
       return
     }
 
+    if (casPozorovani < start || casPozorovani > end) {
+      setChyba('Spatření musí být v rozmezí výletu.')
+      return
+    }
     pridat.mutate({
       ptak_id: ptakId,
-      cas_pozorovani: `${datum}T${casPozorovani}:00`,
+      cas_pozorovani: new Date(casPozorovani).toISOString(),
       poznamka: poznamka.trim(),
     })
   }
@@ -220,7 +229,7 @@ function PridatSpatreni({
       onSubmit={odeslat}
       className="mt-4 rounded-xl border border-line bg-white/60 p-4"
     >
-      <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
+      <div className="grid gap-3 sm:grid-cols-2">
         <select
           value={ptakId}
           onChange={(event) => setPtakId(event.target.value as UUID)}
@@ -233,10 +242,9 @@ function PridatSpatreni({
             </option>
           ))}
         </select>
-        <input
-          type="time"
+        <DateTimePicker min={start} max={end} aria-label="Datum a čas spatření"
           value={casPozorovani}
-          onChange={(event) => setCasPozorovani(event.target.value)}
+          onChange={setCasPozorovani}
           className="w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm"
         />
       </div>

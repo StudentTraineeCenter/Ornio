@@ -7,6 +7,7 @@ CREATE TABLE users (
 );
 
 CREATE TABLE lokality (
+    owner_id uuid REFERENCES users(id),
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     nazev       varchar(150) NOT NULL,
     okres       varchar(100) NOT NULL DEFAULT '',
