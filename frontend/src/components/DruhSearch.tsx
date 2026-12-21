@@ -7,7 +7,7 @@ import { getPtaky } from '../api'
 export default function DruhSearch() {
   const [q, setQ] = useState('')
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['ptaky', q],
     queryFn: () => getPtaky(q),
   })
@@ -33,6 +33,11 @@ export default function DruhSearch() {
       </div>
 
       {isLoading && <p className="p-5 text-sm text-muted">Načítám...</p>}
+      {isError && (
+        <p className="p-5 text-sm text-red-700">
+          Druhy se nepodařilo načíst. Zkontrolujte připojení k serveru.
+        </p>
+      )}
       {data?.length === 0 && (
         <p className="p-5 text-sm text-muted">Nic nenalezeno.</p>
       )}
