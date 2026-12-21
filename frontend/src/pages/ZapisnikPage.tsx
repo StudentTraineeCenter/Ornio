@@ -1,3 +1,4 @@
+import { DateTimePicker } from './ZapisnikFormPage'
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -199,6 +200,10 @@ function PridatSpatreni({
       return
     }
 
+    if (casPozorovani < start || casPozorovani > end) {
+      setChyba('Spatření musí být v rozmezí výletu.')
+      return
+    }
     pridat.mutate({
       ptak_id: ptakId,
       cas_pozorovani: new Date(casPozorovani).toISOString(),
@@ -237,10 +242,9 @@ function PridatSpatreni({
             </option>
           ))}
         </select>
-        <input
-          type="datetime-local" required min={start} max={end} aria-label="Datum a čas spatření"
+        <DateTimePicker min={start} max={end} aria-label="Datum a čas spatření"
           value={casPozorovani}
-          onChange={(event) => setCasPozorovani(event.target.value)}
+          onChange={setCasPozorovani}
           className="w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm"
         />
       </div>
