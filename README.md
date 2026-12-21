@@ -1,4 +1,4 @@
-# Ornio
+# Ornio - CZ
 
 **Ornitologický deník a encyklopedie ptáků** v jedné webové aplikaci. Při výletu si zaznamenáte, kde a kdy jste jednotlivé druhy pozorovali. Z každého pozorování se můžete vrátit přímo na kartu druhu a ověřit si jeho určovací znaky.
 
@@ -123,7 +123,7 @@ Po změně v `master` spustí GitHub Actions workflow `master_ornio.yml`. Fronte
 - Interaktivní mapa výletů s nastavením viditelnosti.
 
 
-# Ornio
+# Ornio - EN
 
 Ornio combines a **birdwatching journal and a field guide**. Record where and when you saw a bird, then open its species profile directly from the sighting to check the identification marks.
 
