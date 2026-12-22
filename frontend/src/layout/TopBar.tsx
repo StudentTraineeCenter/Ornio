@@ -3,8 +3,8 @@ import { useInbox, useLiveChat } from '../api/chat'
 import { Users, MessagesSquare } from 'lucide-react'
 import ProfilePicture from '../components/ProfilePicture'
 import { BookOpen, Feather, Library, Menu, Moon, Sun, X } from 'lucide-react'
-import { useQueryClient } from '@tanstack/react-query'
-import { clearToken } from '../api/client'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, clearToken } from '../api/client'
 import { useMe } from '../auth/useMe'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
@@ -21,6 +21,12 @@ export default function TopBar() {
   useLiveChat(user?.profile_complete ? user.id : undefined)
   const inbox = useInbox()
   const unread = inbox.data?.reduce((total, item) => total + item.unread, 0) ?? 0
+  const access = useQuery({
+    queryKey: ['station-access', user?.id],
+    queryFn: () => api<{ admin: boolean }>('/stations/access'),
+    enabled: !!user?.profile_complete,
+    retry: false,
+  })
   const requests = useRequests(!!user?.profile_complete)
   const count = requests.data?.filter(item => item.incoming).length ?? 0
   const qc = useQueryClient()
@@ -118,6 +124,8 @@ export default function TopBar() {
               <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-line bg-cream p-3 text-sm text-night shadow-lg">
                 <p className="truncate border-b border-line pb-2 font-semibold">{user.username}</p>
                 <NavLink to="/profil" className="mt-2 block rounded-lg p-2 hover:bg-sand">Upravit profil</NavLink>
+                {user.profile_complete && access.data && <NavLink to="/stanice" className="block rounded-lg p-2 hover:bg-sand">Stanice</NavLink>}
+                {access.data?.admin && <NavLink to="/administrace" className="block rounded-lg p-2 hover:bg-sand">Administrace</NavLink>}
                 <button type="button" className="mt-2 w-full rounded-lg p-2 text-left hover:bg-sand" onClick={odhlasit}>
                   Odhlásit
                 </button>
