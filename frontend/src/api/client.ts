@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 const TOKEN_KEY = 'ornio_access_token'
 
 export class ApiError extends Error {
@@ -25,7 +25,7 @@ export async function api<T>(
   const headers = new Headers(options.headers)
   const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (options.body && !(options.body instanceof URLSearchParams)) {
+  if (options.body && !(options.body instanceof FormData) && !(options.body instanceof URLSearchParams)) {
     headers.set('Content-Type', 'application/json')
   }
 

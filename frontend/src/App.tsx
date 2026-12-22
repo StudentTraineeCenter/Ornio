@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react'
 import LandingPage from './pages/LandingPage'
 import PtakPage from './pages/PtakPage'
 
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const ZapisnikPage = lazy(() => import('./pages/ZapisnikPage'))
 const ZapisnikFormPage = lazy(() => import('./pages/ZapisnikFormPage'))
 
@@ -18,6 +19,7 @@ export default function App() {
           <Route index element={<LandingPage />} />
           <Route path="prihlaseni" element={<AuthPage mode="login" />} />
           <Route path="registrace" element={<AuthPage mode="register" />} />
+          <Route path="profil" element={<ProfilePage />} />
           <Route element={<AppLayout />}>
             <Route
               path="encyklopedie"

@@ -1,3 +1,4 @@
+import ProfilePicture from '../components/ProfilePicture'
 import { BookOpen, Feather, Library, Menu, Moon, Sun, X } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { clearToken } from '../api/client'
@@ -91,10 +92,11 @@ export default function TopBar() {
                 aria-label={`Profil: ${user.username}`}
                 className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-[#deebdc] text-sm font-semibold text-[#123e33]"
               >
-                {user.username.slice(0, 2).toLocaleUpperCase('cs')}
+                <ProfilePicture user={user} />
               </summary>
               <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-line bg-cream p-3 text-sm text-night shadow-lg">
                 <p className="truncate border-b border-line pb-2 font-semibold">{user.username}</p>
+                <NavLink to="/profil" className="mt-2 block rounded-lg p-2 hover:bg-sand">Upravit profil</NavLink>
                 <button type="button" className="mt-2 w-full rounded-lg p-2 text-left hover:bg-sand" onClick={odhlasit}>
                   Odhlásit
                 </button>

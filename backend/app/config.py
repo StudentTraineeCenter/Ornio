@@ -2,6 +2,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 
 class Settings(BaseSettings):
+    azure_storage_account_url: str | None = None
+    azure_avatar_container: str = "avatars"
     pghost: str
     pguser: str
     pgport: int

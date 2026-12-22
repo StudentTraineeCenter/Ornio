@@ -2,6 +2,10 @@ CREATE TABLE users (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     username      varchar(50)  NOT NULL UNIQUE,
     email         varchar(255) NOT NULL UNIQUE,
+    first_name    varchar(100),
+    last_name     varchar(100),
+    bio           varchar(500),
+    avatar_key    varchar(64),
     password_hash varchar(255) NOT NULL,
     created_at    timestamptz  NOT NULL DEFAULT now()
 );
