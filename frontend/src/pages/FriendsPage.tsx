@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { changeFriendship, listFriends, searchUsers, useRequests, type Action, type Person } from '../api/friends'
@@ -34,7 +34,7 @@ function Directory({ search, inbox }: { search: boolean; inbox: boolean }) {
   })
   const change = useMutation({
     mutationFn: changeFriendship,
-    onSettled: () => qc.invalidateQueries({ queryKey: ['friends'] }),
+    onSettled: () => Promise.all(['friends', 'chat'].map(key => qc.invalidateQueries({ queryKey: [key] }))),
   })
 
   function card(person: Person) {
@@ -65,6 +65,7 @@ function Directory({ search, inbox }: { search: boolean; inbox: boolean }) {
           {person.bio && <p className="mt-1 whitespace-pre-wrap text-sm">{person.bio}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {friend && <Link className="rounded-xl bg-pine px-4 py-2 text-sm" to={'/chaty/' + person.id}>Napsat</Link>}
           {friend ? button('remove') : request?.incoming ? <>{button('accept')}{button('reject')}</>
             : request ? button('cancel') : button('send')}
         </div>

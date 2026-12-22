@@ -32,7 +32,9 @@ export default function ProfilePage() {
       <form className="w-full max-w-lg space-y-5 rounded-2xl border border-line bg-sand p-6 shadow-sm sm:p-8"
         onSubmit={event => {
           event.preventDefault()
-          save.mutate(new FormData(event.currentTarget))
+          const form = new FormData(event.currentTarget)
+          form.set('show_online', String(form.has('show_online')))
+          save.mutate(form)
         }}>
         <Link to={logoTarget} className="flex w-fit items-center gap-2 text-xl font-semibold">
           <Feather className="size-9 rounded-xl bg-pine p-2 text-lime" /> Ornio
@@ -67,6 +69,10 @@ export default function ProfilePage() {
         </label>
         <p className="text-sm text-muted">Uživatelské jméno, fotka a text „O mně“ jsou veřejné. Jméno a příjmení uvidí i vaši přátelé. E-mail vidíte jen vy.</p>
         {save.error && <p role="alert">{save.error.message}</p>}
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="show_online" defaultChecked={user.show_online} />
+          Ukazovat přátelům, že jsem online
+        </label>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button disabled={save.isPending} className="rounded-xl bg-pine px-5 py-3 font-semibold disabled:opacity-60">
             {save.isPending ? 'Ukládám…' : user.profile_complete ? 'Uložit změny' : 'Pokračovat do deníku'}

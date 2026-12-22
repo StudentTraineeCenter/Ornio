@@ -51,6 +51,7 @@ class PublicProfile(BaseModel):
 
 
 class UserOut(PublicProfile):
+    show_online: bool = False
     first_name: str | None
     last_name: str | None
     profile_complete: bool

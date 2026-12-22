@@ -1,5 +1,6 @@
 import { useRequests } from '../api/friends'
-import { Users } from 'lucide-react'
+import { useInbox, useLiveChat } from '../api/chat'
+import { Users, MessagesSquare } from 'lucide-react'
 import ProfilePicture from '../components/ProfilePicture'
 import { BookOpen, Feather, Library, Menu, Moon, Sun, X } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -17,6 +18,9 @@ const prepinac = ({ isActive }: { isActive: boolean }) =>
 
 export default function TopBar() {
   const { data: user, logoTarget } = useMe()
+  useLiveChat(user?.profile_complete ? user.id : undefined)
+  const inbox = useInbox()
+  const unread = inbox.data?.reduce((total, item) => total + item.unread, 0) ?? 0
   const requests = useRequests(!!user?.profile_complete)
   const count = requests.data?.filter(item => item.incoming).length ?? 0
   const qc = useQueryClient()
@@ -29,6 +33,12 @@ export default function TopBar() {
   }
 
   const [otevreno, setOtevreno] = useState(false)
+  const chatLink = user?.profile_complete && (
+    <NavLink to="/chaty" className={prepinac} onClick={() => setOtevreno(false)}>
+      <MessagesSquare size={16} /> Chaty
+      {unread > 0 && <span className="rounded-full bg-lime px-2 text-xs text-[#123e33]">{unread}</span>}
+    </NavLink>
+  )
   const friendsLink = user?.profile_complete && (
     <NavLink to="/pratele" className={prepinac} onClick={() => setOtevreno(false)}>
       <Users size={16} /> Přátelé
@@ -64,7 +74,7 @@ export default function TopBar() {
             <Library size={16} />
             Encyklopedie
           </NavLink>
-          {friendsLink}
+          {friendsLink}{chatLink}
         </nav>
 
         <div className="flex items-center gap-1">
@@ -136,7 +146,7 @@ export default function TopBar() {
               <Library size={16} />
               Encyklopedie
             </NavLink>
-            {friendsLink}
+            {friendsLink}{chatLink}
           </div>
         </nav>
       )}

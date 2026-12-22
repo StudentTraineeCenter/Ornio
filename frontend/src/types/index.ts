@@ -94,6 +94,7 @@ export interface Uzivatel {
   last_name: string | null
   bio: string | null
   avatar_url: string | null
+  show_online: boolean
   profile_complete: boolean
   id: UUID
   username: string
