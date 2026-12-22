@@ -65,7 +65,7 @@ export default function ProfilePage() {
         <label className="block">O mně (nepovinné)
           <textarea className={field} name="bio" maxLength={500} rows={3} defaultValue={user.bio ?? ''} />
         </label>
-        <p className="text-sm text-muted">Uživatelské jméno, fotka a text „O mně“ jsou veřejné. Jméno, příjmení a e-mail vidíte jen vy.</p>
+        <p className="text-sm text-muted">Uživatelské jméno, fotka a text „O mně“ jsou veřejné. Jméno a příjmení uvidí i vaši přátelé. E-mail vidíte jen vy.</p>
         {save.error && <p role="alert">{save.error.message}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button disabled={save.isPending} className="rounded-xl bg-pine px-5 py-3 font-semibold disabled:opacity-60">
