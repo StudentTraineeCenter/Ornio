@@ -171,11 +171,11 @@ Create `backend/.env` using the example below. Replace the placeholders and adju
 ```dotenv
 PGHOST=localhost
 PGPORT=5432
-PGDATABASE=ornio
-PGUSER=postgres
-PGPASSWORD=replace_with_your_password
+PGDATABASE={}
+PGUSER={}
+PGPASSWORD={}
 PGSSLMODE=prefer
-SECRET_KEY=replace_with_a_random_key
+SECRET_KEY={}
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 CORS_ORIGINS=http://localhost:5173
 ```
