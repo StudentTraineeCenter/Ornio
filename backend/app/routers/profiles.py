@@ -44,6 +44,7 @@ def update_profile(
     last_name: str = Form(max_length=100),
     bio: str = Form("", max_length=500),
     avatar: UploadFile | None = File(None),
+    show_online: bool | None = Form(None),
     remove_avatar: bool = Form(False),
     user: Users = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -59,6 +60,8 @@ def update_profile(
         storage.upload(new, encode_avatar(avatar))
     user.first_name, user.last_name = first_name.strip(), last_name.strip()
     user.bio = bio.strip() or None
+    if show_online is not None:
+        user.show_online = show_online
     user.avatar_key = new
     try:
         db.commit()

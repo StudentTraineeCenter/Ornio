@@ -19,7 +19,7 @@ from app.security import get_current_user
 
 class ProfileTests(unittest.TestCase):
     def setUp(self):
-        self.user = Users(id=uuid4(), username="test", email="test@example.org",
+        self.user = Users(id=uuid4(), show_online=False, username="test", email="test@example.org",
                           created_at=datetime.now(timezone.utc))
         self.db = Mock()
         self.db.get.return_value = self.user
