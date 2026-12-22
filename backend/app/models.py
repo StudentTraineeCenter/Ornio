@@ -69,10 +69,25 @@ class Users(Base):
     )
     username: Mapped[str] = mapped_column(String(50), unique=True)
     email: Mapped[str] = mapped_column(String(255), unique=True)
+    first_name: Mapped[str | None] = mapped_column(String(100))
+    last_name: Mapped[str | None] = mapped_column(String(100))
+    bio: Mapped[str | None] = mapped_column(String(500))
+    avatar_key: Mapped[str | None] = mapped_column(String(64))
     password_hash: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+
+    @property
+    def profile_complete(self) -> bool:
+        return bool(self.first_name and self.last_name)
+
+    @property
+    def avatar_url(self) -> str | None:
+        if self.avatar_key:
+            return f"/profiles/{self.id}/avatar?v={self.avatar_key}"
+        return None
+
 
 class Zapisnik(Base):
     __tablename__ = "zapisniky"

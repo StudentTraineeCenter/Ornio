@@ -90,6 +90,11 @@ export interface ZapisnikInput{
 }
 
 export interface Uzivatel {
+  first_name: string | null
+  last_name: string | null
+  bio: string | null
+  avatar_url: string | null
+  profile_complete: boolean
   id: UUID
   username: string
   email: string

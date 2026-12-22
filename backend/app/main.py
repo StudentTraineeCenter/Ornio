@@ -13,10 +13,10 @@ from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import get_db
-from app.routers import typy_ptaku, ptaky, auth, lokality, zapisniky
+from app.routers import typy_ptaku, ptaky, auth, lokality, zapisniky, profiles
 
 frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-frontend_routes = ("prihlaseni", "registrace", "encyklopedie", "denik")
+frontend_routes = ("prihlaseni", "registrace", "encyklopedie", "denik", "profil")
 
 
 def build_local_frontend() -> None:
@@ -96,10 +96,11 @@ app.include_router(typy_ptaku.router)
 app.include_router(ptaky.router)
 
 app.include_router(auth.router)
+app.include_router(profiles.router)
 
 app.include_router(lokality.router)
 
-app.include_router(zapisniky.router)
+app.include_router(zapisniky.router, dependencies=[Depends(profiles.require_complete)])
 
 
 @app.get("/{path:path}", include_in_schema=False)

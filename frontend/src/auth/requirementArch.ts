@@ -16,5 +16,8 @@ export default function RequireAuth() {
     return createElement(Navigate, { to: '/prihlaseni', replace: true })
   }
 
+  if (!user.profile_complete) {
+    return createElement(Navigate, { to: '/profil', replace: true })
+  }
   return createElement(Outlet)
 }

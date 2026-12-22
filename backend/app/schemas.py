@@ -41,11 +41,19 @@ class UserCreate(BaseModel):
     password: str = Field(min_length=8)
 
 
-class UserOut(BaseModel):
+class PublicProfile(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     username: str
+    avatar_url: str | None
+    bio: str | None
+
+
+class UserOut(PublicProfile):
+    first_name: str | None
+    last_name: str | None
+    profile_complete: bool
     email: str
     created_at: datetime
 
