@@ -1,3 +1,4 @@
+import { FriendNav } from '../components/FriendNav'
 import { Plus } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import DruhSearch from '../components/DruhSearch'
@@ -9,7 +10,12 @@ export default function Sidebar() {
   const jeEncyklopedie = pathname.startsWith('/encyklopedie')
   return (
     <>
-      {jeEncyklopedie ? (
+      {pathname.startsWith('/pratele') ? (
+        <div className="flex-1 overflow-y-auto p-4">
+          <h2 className="mb-4 text-xl">Přátelé</h2>
+          <FriendNav />
+        </div>
+      ) : jeEncyklopedie ? (
         <div className="flex-1 overflow-y-auto">
           <DruhSearch />
         </div>

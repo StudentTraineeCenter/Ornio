@@ -1,3 +1,5 @@
+import { useRequests } from '../api/friends'
+import { Users } from 'lucide-react'
 import ProfilePicture from '../components/ProfilePicture'
 import { BookOpen, Feather, Library, Menu, Moon, Sun, X } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -15,6 +17,8 @@ const prepinac = ({ isActive }: { isActive: boolean }) =>
 
 export default function TopBar() {
   const { data: user, logoTarget } = useMe()
+  const requests = useRequests(!!user?.profile_complete)
+  const count = requests.data?.filter(item => item.incoming).length ?? 0
   const qc = useQueryClient()
   const navigate = useNavigate()
 
@@ -25,6 +29,12 @@ export default function TopBar() {
   }
 
   const [otevreno, setOtevreno] = useState(false)
+  const friendsLink = user?.profile_complete && (
+    <NavLink to="/pratele" className={prepinac} onClick={() => setOtevreno(false)}>
+      <Users size={16} /> Přátelé
+      {count > 0 && <span aria-label={count + ' žádostí'} className="rounded-full bg-lime px-2 text-xs text-[#123e33]">{count}</span>}
+    </NavLink>
+  )
   const [tmavyRezim, setTmavyRezim] = useState(() => {
     if (typeof window === 'undefined') return false
     return localStorage.getItem('ornio-theme') === 'dark'
@@ -54,6 +64,7 @@ export default function TopBar() {
             <Library size={16} />
             Encyklopedie
           </NavLink>
+          {friendsLink}
         </nav>
 
         <div className="flex items-center gap-1">
@@ -125,6 +136,7 @@ export default function TopBar() {
               <Library size={16} />
               Encyklopedie
             </NavLink>
+            {friendsLink}
           </div>
         </nav>
       )}

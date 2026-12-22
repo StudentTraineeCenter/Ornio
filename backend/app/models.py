@@ -4,6 +4,8 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Float,
+    Index,
+    func,
     ForeignKey,
     SmallInteger,
     String,
@@ -87,6 +89,21 @@ class Users(Base):
         if self.avatar_key:
             return f"/profiles/{self.id}/avatar?v={self.avatar_key}"
         return None
+
+
+class Friendship(Base):
+    __tablename__ = "friendships"
+    __table_args__ = (CheckConstraint("sender_id <> recipient_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    sender_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    recipient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    accepted: Mapped[bool] = mapped_column(default=False)
+
+
+Index("friendships_pair",
+      func.least(Friendship.sender_id, Friendship.recipient_id),
+      func.greatest(Friendship.sender_id, Friendship.recipient_id), unique=True)
 
 
 class Zapisnik(Base):
