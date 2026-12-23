@@ -1,5 +1,10 @@
 import uuid
 
+from fastapi import File, Form, Response, UploadFile
+from pydantic import ValidationError
+from app import storage
+from app.routers.chat import photo_bytes
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
@@ -73,6 +78,29 @@ def trip_location(db, data, user):
     raise HTTPException(422, "Neplatná lokalita.")
 
 
+def commit_photos(db, pairs, removed=()):
+    uploaded = []
+    obsolete = [row.photo_key for row in removed if row.photo_key]
+    try:
+        for row, item in pairs:
+            if item._photo is None:
+                continue
+            if row.photo_key:
+                obsolete.append(row.photo_key)
+            key = uuid.uuid4().hex + ".webp"
+            storage.upload(key, item._photo, sighting=True)
+            uploaded.append(key)
+            row.photo_key = key
+        db.commit()
+    except Exception:
+        db.rollback()
+        for key in uploaded:
+            storage.discard(key, sighting=True)
+        raise
+    for key in obsolete:
+        storage.discard(key, sighting=True)
+
+
 @router.post("", response_model=ZapisnikDetailOut, status_code=201)
 def vytvor_zapisnik(
     data: ZapisnikCreate,
@@ -106,7 +134,7 @@ def vytvor_zapisnik(
         )
 
     db.add(zapisnik)
-    db.commit()
+    commit_photos(db, zip(zapisnik.spatreni, data.spatreni))
     db.refresh(zapisnik)
     return zapisnik
 
@@ -164,7 +192,7 @@ def uprav_zapisnik(
         updated.append(row)
     zapisnik.spatreni = updated
     remove_unused_point(db, previous_location_id, aktualni_user.id)
-    db.commit()
+    commit_photos(db, zip(updated, data.spatreni), existing.values())
     db.refresh(zapisnik)
     return zapisnik
 
@@ -194,7 +222,7 @@ def pridej_spatreni(
             poznamka=data.poznamka,
         )
     )
-    db.commit()
+    commit_photos(db, [(zapisnik.spatreni[-1], data)])
     db.refresh(zapisnik)
     return zapisnik
 
@@ -220,7 +248,7 @@ def smaz_spatreni(
         raise HTTPException(status_code=404, detail="Spatření nenalezeno")
 
     db.delete(spatreni)
-    db.commit()
+    commit_photos(db, [], [spatreni])
 
 
 @router.delete("/{zapisnik_id}", status_code=204)
@@ -230,7 +258,54 @@ def smaz_zapisnik(
     aktualni_user: Users = Depends(get_current_user),
 ):
     vylet = najdi_vlastni_zapisnik(db, zapisnik_id, aktualni_user)
+    removed = list(vylet.spatreni)
     db.delete(vylet)
     remove_unused_point(db, vylet.lokalita_id, aktualni_user.id)
-    db.commit()
+    commit_photos(db, [], removed)
 
+
+
+@router.get("/{trip_id}/spatreni/{sighting_id}/photo")
+def sighting_photo(trip_id: uuid.UUID, sighting_id: uuid.UUID,
+                   db: Session = Depends(get_db), user: Users = Depends(get_current_user)):
+    key = db.scalar(select(ZapisnikPtaky.photo_key).join(Zapisnik).where(
+        Zapisnik.user_id == user.id, Zapisnik.id == trip_id, ZapisnikPtaky.id == sighting_id))
+    if not key:
+        raise HTTPException(404)
+    return Response(storage.download(key, sighting=True), media_type="image/webp",
+                    headers={"Cache-Control": "private, no-store"})
+
+
+def photo_payload(model, payload, positions, photos):
+    try:
+        data = model.model_validate_json(payload)
+    except ValidationError:
+        raise HTTPException(422, "Neplatné údaje pozorování.")
+    items = data.spatreni if isinstance(data, ZapisnikCreate) else [data]
+    if (len(photos) != len(positions) or len(set(positions)) != len(positions)
+            or any(i < 0 or i >= len(items) for i in positions)):
+        raise HTTPException(422, "Neplatné přiřazení fotografií.")
+    for i, photo in zip(positions, photos):
+        items[i]._photo = photo_bytes(photo)
+    return data
+
+
+@router.post("/with-photos", response_model=ZapisnikDetailOut, status_code=201)
+def create_with_photos(payload: str = Form(), positions: list[int] = Form(),
+                       photos: list[UploadFile] = File(), db: Session = Depends(get_db),
+                       user: Users = Depends(get_current_user)):
+    return vytvor_zapisnik(photo_payload(ZapisnikCreate, payload, positions, photos), db, user)
+
+
+@router.put("/{trip_id}/with-photos", response_model=ZapisnikDetailOut)
+def edit_with_photos(trip_id: uuid.UUID, payload: str = Form(), positions: list[int] = Form(),
+                     photos: list[UploadFile] = File(), db: Session = Depends(get_db),
+                     user: Users = Depends(get_current_user)):
+    return uprav_zapisnik(trip_id, photo_payload(ZapisnikCreate, payload, positions, photos), db, user)
+
+
+@router.post("/{trip_id}/spatreni/with-photos", response_model=ZapisnikDetailOut, status_code=201)
+def add_with_photo(trip_id: uuid.UUID, payload: str = Form(), positions: list[int] = Form(),
+                   photos: list[UploadFile] = File(), db: Session = Depends(get_db),
+                   user: Users = Depends(get_current_user)):
+    return pridej_spatreni(trip_id, photo_payload(SpatreniCreate, payload, positions, photos), db, user)

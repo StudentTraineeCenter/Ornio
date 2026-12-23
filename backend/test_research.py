@@ -30,6 +30,7 @@ class ResearchTests(unittest.TestCase):
             ADD hnizdi_od int DEFAULT 1, ADD hnizdi_do int DEFAULT 5""")
         conn.exec_driver_sql((Path(__file__).resolve().parents[1] / "database/research.sql").read_text())
         conn.exec_driver_sql("CREATE TABLE typy_ptaku (id uuid PRIMARY KEY, nazev text)")
+        conn.exec_driver_sql((Path(__file__).resolve().parents[1] / "database/sighting_photos.sql").read_text())
         self.bird = str(uuid4())
         self.db.execute(text("INSERT INTO ptaky(id,nazev_cz) VALUES (:id,'Test bird')"), {"id": self.bird})
         self.db.commit()
@@ -157,3 +158,44 @@ class ResearchTests(unittest.TestCase):
         payload.update(ids=[self.bird, str(uuid4())], level="common")
         self.assertEqual(self.client.put(path, json=payload).status_code, 422)
         self.assertIsNone(self.client.get(path).json()[0]["sensitive"])
+
+    def test_sighting_photos(self):
+        import json
+        from io import BytesIO
+        from unittest.mock import patch
+        from PIL import Image
+        from app import storage
+
+        blobs = {}
+        self.enterContext(patch.object(storage, "upload", lambda k, data, **kw: blobs.update({k: data})))
+        self.enterContext(patch.object(storage, "download", lambda k, **kw: blobs[k]))
+        self.enterContext(patch.object(storage, "discard", lambda k, **kw: blobs.pop(k)))
+        img = BytesIO()
+        Image.new("RGB", (20, 10)).save(img, "JPEG")
+        files = {"photos": ("bird.jpg", img.getvalue(), "image/jpeg")}
+        item = self.trip["spatreni"][0]
+        self.trip["spatreni"].append(dict(item, bird_count=2))
+        data = {"payload": json.dumps(self.trip), "positions": "1"}
+        c = self.client
+        response = c.post("/zapisniky/with-photos", data=data, files=files)
+        self.assertEqual(response.status_code, 201, response.text)
+        trip = response.json()
+        base = "/zapisniky/" + trip["id"]
+        row = next(s for s in trip["spatreni"] if s["has_photo"])
+        self.assertEqual(row["bird_count"], 2)
+        self.assertNotIn("photo_key", row)
+        path = base + "/spatreni/" + row["id"]
+        self.assertEqual(c.get(path + "/photo").content[8:12], b"WEBP")
+        self.user = self.other
+        self.assertEqual(c.get(path + "/photo").status_code, 404)
+        self.user = self.applicant
+        self.assertEqual(c.delete(path).status_code, 204)
+        self.assertFalse(blobs)
+        data = {"payload": json.dumps(item), "positions": "0"}
+        self.assertEqual(c.post(base + "/spatreni/with-photos", data=data, files=files).status_code, 201)
+        self.assertEqual(len(blobs), 1)
+        self.assertEqual(c.put(base + "/with-photos", data={"payload": json.dumps(self.trip),
+                         "positions": "0"}, files=files).status_code, 200)
+        self.assertEqual(len(blobs), 1)
+        self.assertEqual(c.delete(base).status_code, 204)
+        self.assertFalse(blobs)

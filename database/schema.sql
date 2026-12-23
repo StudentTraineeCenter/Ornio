@@ -71,6 +71,7 @@ CREATE TABLE zapisniky (
 
 
 CREATE TABLE zapisnik_ptaky (
+    photo_key varchar(37),
     id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     zapisnik_id    uuid NOT NULL REFERENCES zapisniky(id) ON DELETE CASCADE,
     ptak_id        uuid NOT NULL REFERENCES ptaky(id),
