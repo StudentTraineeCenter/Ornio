@@ -193,7 +193,12 @@ def upload_image(sid: UUID, kind: Literal["logo","cover"], image: UploadFile = F
         raise HTTPException(503, "Fotografii nelze uložit.") from exc
     try:
         old = active(db, sid, uid, lock=True)[kind]
-        db.execute(text(f"UPDATE stations SET {kind}=:key WHERE id=:sid"), dict(sid=sid, key=key))
+        statement = (
+            text("UPDATE stations SET logo=:key WHERE id=:sid")
+            if kind == "logo"
+            else text("UPDATE stations SET cover=:key WHERE id=:sid")
+        )
+        db.execute(statement, {"sid": sid, "key": key})
         db.commit()
     except Exception:
         db.rollback()
