@@ -38,14 +38,27 @@ export function getLokality(): Promise<Lokalita[]> {
   return api<Lokalita[]>('/lokality')
 }
 
+function saveWithPhotos(path: string, method: 'PUT' | 'POST', input: SpatreniInput | ZapisnikInput) {
+  const rows = 'spatreni' in input ? input.spatreni : [input]
+  if (!rows.some(row => row.photo)) {
+    return api<ZapisnikDetail>(path, { method, body: JSON.stringify(input) })
+  }
+  const body = new FormData()
+  body.set('payload', JSON.stringify(input, (key, value) => key === 'photo' ? undefined : value))
+  rows.forEach((row, i) => {
+    if (row.photo) {
+      body.append('positions', String(i))
+      body.append('photos', row.photo)
+    }
+  })
+  return api<ZapisnikDetail>(path + '/with-photos', { method, body })
+}
+
 export function addSpatreni(
   zapisnikId: UUID,
   input: SpatreniInput,
 ): Promise<ZapisnikDetail> {
-  return api<ZapisnikDetail>(`/zapisniky/${zapisnikId}/spatreni`, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  })
+  return saveWithPhotos(`/zapisniky/${zapisnikId}/spatreni`, 'POST', input)
 }
 
 export function deleteSpatreni(
@@ -58,20 +71,14 @@ export function deleteSpatreni(
 }
 
 export function createZapisnik(input: ZapisnikInput): Promise<ZapisnikDetail> {
-  return api<ZapisnikDetail>('/zapisniky', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  })
+  return saveWithPhotos('/zapisniky', 'POST', input)
 }
 
 export function updateZapisnik(
   id: UUID,
   input: ZapisnikInput,
 ): Promise<ZapisnikDetail> {
-  return api<ZapisnikDetail>(`/zapisniky/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(input),
-  })
+  return saveWithPhotos(`/zapisniky/${id}`, 'PUT', input)
 }
 
 export function deleteZapisnik(id: UUID): Promise<void> {

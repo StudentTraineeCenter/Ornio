@@ -1,6 +1,6 @@
 import uuid
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, PrivateAttr
 from datetime import datetime
 from typing import Literal
 
@@ -95,6 +95,7 @@ class ZapisnikSeznamOut(ZapisnikOut):
     lokalita: LokalitaOut
 
 class SpatreniOut(BaseModel):
+    has_photo: bool
     bird_count: int | None
     model_config = ConfigDict(from_attributes=True)
 
@@ -110,6 +111,7 @@ class ZapisnikDetailOut(ZapisnikSeznamOut):
     spatreni: list[SpatreniOut]
 
 class SpatreniCreate(BaseModel):
+    _photo: bytes | None = PrivateAttr(default=None)
     id: uuid.UUID | None = None
     bird_count: int | None = Field(None, gt=0, le=2147483647, strict=True)
     ptak_id: uuid.UUID

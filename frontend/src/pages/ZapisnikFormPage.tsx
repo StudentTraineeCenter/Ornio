@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, CalendarDays, Plus, Trash2 } from 'lucide-react'
+import { Camera, ImagePlus, ArrowLeft, CalendarDays, Plus, Trash2 } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -21,6 +21,7 @@ import { localTime } from '../lib/format'
 import type { MapPoint } from '../types'
 
 interface Radek {
+  photo?: File
   id?: UUID
   chovani?: string
   count: string
@@ -184,6 +185,7 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
       viditelnost: f.viditelnost,
       spatreni: f.radky.map((r) => ({
         id: r.id,
+        photo: r.photo,
         chovani: r.chovani,
         bird_count: r.count ? Number(r.count) : null,
         ptak_id: r.ptak_id as UUID,
@@ -336,6 +338,7 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
                     }
                     placeholder="Poznámka ke spatření (nepovinné)"
                   />
+                  {!r.id && <SightingPhoto photo={r.photo} onChange={photo => zmenRadek(r.key, { photo })} />}
                 </div>
               ))}
             </div>
@@ -556,4 +559,40 @@ function TimeWheel({ label, value, min, max, onChange }: {
       </div>
     </div>
   )
+}
+
+export function SightingPhoto({ photo, onChange }: { photo?: File; onChange: (file?: File) => void }) {
+  const preview = useRef<HTMLImageElement>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    if (!photo || !preview.current) return
+    const url = URL.createObjectURL(photo)
+    preview.current.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [photo])
+  return <div className="mt-3 space-y-2 text-sm">
+    <div className="flex flex-wrap gap-2">
+      {[false, true].map(camera => <label key={String(camera)}
+        className="flex cursor-pointer items-center gap-2 rounded-xl border border-moss bg-sand px-3 py-2 font-semibold hover:border-fern focus-within:ring-2 focus-within:ring-fern">
+        {camera ? <Camera size={18} /> : <ImagePlus size={18} />}
+        {camera ? 'Vyfotit' : 'Vybrat fotku'}
+        <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp"
+          capture={camera ? 'environment' : undefined} onChange={event => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (!file) return
+            if (file.size > 12 * 1024 * 1024) return setError('Maximální velikost je 12 MB.')
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return setError('Vyberte JPG, PNG nebo WebP.')
+            setError('')
+            onChange(file)
+          }} />
+      </label>)}
+    </div>
+    <p className="text-xs text-muted">Soukromá fotka · JPG, PNG nebo WebP do 12 MB</p>
+    {error && <p role="alert">{error}</p>}
+    {photo && <div className="flex items-center gap-3">
+      <img ref={preview} alt="Náhled fotografie" className="h-24 w-32 rounded-lg object-contain" />
+      <button type="button" className="underline" onClick={() => { setError(''); onChange() }}>Odebrat fotku</button>
+    </div>}
+  </div>
 }

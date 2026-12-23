@@ -8,7 +8,7 @@ import { login, register } from '../api/auth'
 import { ApiError } from '../api/client'
 
 const pole =
-  'w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm outline-none transition focus:border-fern focus:ring-2 focus:ring-moss/40'
+  'w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-base md:text-sm outline-none transition focus:border-fern focus:ring-2 focus:ring-moss/40'
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { logoTarget } = useMe()
@@ -51,7 +51,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div className="ornio-terrain relative isolate flex min-h-screen items-center justify-center p-4">
+    <div className="ornio-terrain relative isolate flex min-h-dvh items-center justify-center p-4">
       <ContourLines />
       <form
         onSubmit={onSubmit}
