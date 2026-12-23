@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import StationTeam from '../components/StationTeam'
+import { useTeam } from '../api/team'
 import { Landmark, MapPin } from 'lucide-react'
 import { api, API_URL, getToken } from '../api/client'
 import TopBar from '../layout/TopBar'
@@ -145,7 +146,10 @@ export default function StationsPage({ admin = false }: { admin?: boolean }) {
   })
   const rows = query.data?.applications ?? []
   const pendingChanges = rows.filter(row => row.status === 'approved' && row.proposed_name)
-  const visible = rows.filter(row => !admin || row.status === filter)
+  const team = useTeam()
+  const visible = rows.filter(row => admin
+    ? row.status === filter
+    : row.status !== 'approved' || !team.data?.some(station => station.id === row.id))
   return (
     <div className="flex h-dvh flex-col bg-cream text-night">
       <TopBar />

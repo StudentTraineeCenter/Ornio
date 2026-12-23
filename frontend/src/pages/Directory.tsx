@@ -66,7 +66,8 @@ export default function Directory() {
                     <Location station={s} />
                   </>}
                   <div className="flex flex-wrap items-center gap-4">
-                    {!id && <Link to={'/stanice-verejne/' + s.id}>Zobrazit profil →</Link>}
+                    {!id && <Link className="rounded-xl border border-fern bg-fern/15 px-4 py-2 font-semibold transition hover:bg-fern/25 focus-visible:outline-2 focus-visible:outline-fern"
+                      to={'/stanice-verejne/' + s.id}>Zobrazit profil</Link>}
                     <Link className="rounded-xl bg-pine px-4 py-2" to={user ? '/chaty/stanice/' + s.id : '/prihlaseni'}>
                       {user ? 'Napsat stanici' : 'Přihlásit se a napsat'}
                     </Link>
