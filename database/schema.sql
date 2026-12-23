@@ -42,11 +42,17 @@ CREATE TABLE ptaky (
     typ_ptaka_id    uuid NOT NULL REFERENCES typy_ptaku(id),
     nazev_cz        varchar(150) NOT NULL UNIQUE,
     nazev_lat       varchar(150) NOT NULL UNIQUE,
-    jak_poznat      text NOT NULL DEFAULT '',
-    rozsireni       text NOT NULL DEFAULT '',
+    nazev_sk        varchar(150),
+    biologie        text NOT NULL DEFAULT '',
+    status          text[] NOT NULL DEFAULT '{}' CHECK (
+        status <@ ARRAY['Ex','H','NH','VH','T','NT','Z','NZ','I']
+        AND array_position(status, NULL) IS NULL
+    ),
+    poznavani_v_prirode text NOT NULL DEFAULT '',
+    rozsireni_a_biotop       text NOT NULL DEFAULT '',
     potrava         text NOT NULL DEFAULT '',
-    hnizdi_od_mesic smallint NOT NULL CHECK (hnizdi_od_mesic BETWEEN 1 AND 12),
-    hnizdi_do_mesic smallint NOT NULL CHECK (hnizdi_do_mesic BETWEEN 1 AND 12)
+    hnizdi_od smallint NOT NULL CHECK (hnizdi_od BETWEEN 1 AND 12),
+    hnizdi_do smallint NOT NULL CHECK (hnizdi_do BETWEEN 1 AND 12)
 );
 
 

@@ -1,6 +1,7 @@
 import uuid
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     Float,
@@ -12,7 +13,7 @@ from sqlalchemy import (
     Text,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
 
@@ -38,11 +39,14 @@ class Ptaky(Base):
     typ_ptaka_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("typy_ptaku.id"))
     nazev_cz: Mapped[str] = mapped_column(String(150), unique=True)
     nazev_lat: Mapped[str] = mapped_column(String(150), unique=True)
-    jak_poznat: Mapped[str] = mapped_column(Text)
-    rozsireni: Mapped[str] = mapped_column(Text)
+    nazev_sk: Mapped[str | None] = mapped_column(String(150))
+    biologie: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[list[str]] = mapped_column(ARRAY(Text).with_variant(JSON(), "sqlite"), default=list)
+    poznavani_v_prirode: Mapped[str] = mapped_column(Text)
+    rozsireni_a_biotop: Mapped[str] = mapped_column(Text)
     potrava: Mapped[str] = mapped_column(Text)
-    hnizdi_od_mesic: Mapped[int] = mapped_column(SmallInteger)
-    hnizdi_do_mesic: Mapped[int] = mapped_column(SmallInteger)
+    hnizdi_od: Mapped[int] = mapped_column(SmallInteger)
+    hnizdi_do: Mapped[int] = mapped_column(SmallInteger)
 
     typ_ptaka: Mapped["TypyPtaku"] = relationship()
 
