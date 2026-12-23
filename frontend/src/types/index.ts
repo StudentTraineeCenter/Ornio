@@ -46,6 +46,7 @@ export interface Zapisnik {
 }
 
 export interface Spatreni {
+  has_photo?: boolean
   bird_count: number | null
   id: UUID
   zapisnik_id: UUID
@@ -76,6 +77,7 @@ export interface PtakaDetail extends Ptaka {
 // Data odesilana z formulare
 
 export interface SpatreniInput{
+  photo?: File
   bird_count?: number | null
   id?: UUID
   chovani?: string

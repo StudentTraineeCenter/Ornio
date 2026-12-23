@@ -1,4 +1,5 @@
-import { DateTimePicker } from './ZapisnikFormPage'
+import { PrivateImage } from '../components/ChatPhoto'
+import { DateTimePicker, SightingPhoto } from './ZapisnikFormPage'
 import { useId, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -107,6 +108,8 @@ export default function ZapisnikPage() {
                     className="shrink-0 text-fern transition group-hover:translate-x-1"
                   />
                 </Link>
+                {s.has_photo && <PrivateImage path={`/zapisniky/${data.id}/spatreni/${s.id}/photo`}
+                  alt={s.ptak.nazev_cz} className="my-auto w-16 shrink-0 rounded-lg object-contain sm:w-32" />}
                 <button
                   type="button"
                   title="Smazat spatření"
@@ -172,6 +175,7 @@ function PridatSpatreni({
   const [otevreno, setOtevreno] = useState(false)
   const [ptakId, setPtakId] = useState<UUID | ''>('')
   const [casPozorovani, setCasPozorovani] = useState(start)
+  const [photo, setPhoto] = useState<File>()
   const [count, setCount] = useState('')
   const [poznamka, setPoznamka] = useState('')
   const [chyba, setChyba] = useState('')
@@ -182,6 +186,7 @@ function PridatSpatreni({
     onSuccess: (zapisnik) => {
       queryClient.setQueryData(['zapisnik', zapisnikId], zapisnik)
       setPtakId('')
+      setPhoto(undefined)
       setCount('')
       setPoznamka('')
       setOtevreno(false)
@@ -201,6 +206,7 @@ function PridatSpatreni({
       return
     }
     pridat.mutate({
+      photo,
       ptak_id: ptakId,
       cas_pozorovani: new Date(casPozorovani).toISOString(),
       bird_count: count ? Number(count) : null,
@@ -248,9 +254,10 @@ function PridatSpatreni({
         placeholder="Poznámka (nepovinná)"
         className="mt-3 w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm"
       />
+      <SightingPhoto photo={photo} onChange={setPhoto} />
       {chyba && <p className="mt-3 text-sm text-red-700">{chyba}</p>}
       {pridat.isError && (
-        <p className="mt-3 text-sm text-red-700">Pozorování se nepodařilo přidat.</p>
+        <p className="mt-3 text-sm text-red-700">{pridat.error.message}</p>
       )}
       <div className="mt-3 flex gap-2">
         <button
@@ -262,7 +269,7 @@ function PridatSpatreni({
         </button>
         <button
           type="button"
-          onClick={() => setOtevreno(false)}
+          disabled={pridat.isPending} onClick={() => { setPhoto(undefined); setOtevreno(false) }}
           className="rounded-xl border border-line px-4 py-2 text-sm text-muted"
         >
           Zrušit

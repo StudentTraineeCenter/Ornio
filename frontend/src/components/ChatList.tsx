@@ -24,7 +24,7 @@ export default function ChatList() {
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="sticky top-0 z-10 space-y-3 border-b border-line bg-sand p-4">
         <h2 className="text-xl">{bird ? 'Vyberte příjemce' : 'Chaty'}</h2>
-        {!bird && (!!groups?.length || filter) && <select aria-label="Schránka" value={filter} className="w-full rounded-xl border border-line bg-cream p-2 text-sm"
+        {!bird && (!!groups?.length || filter) && <select aria-label="Schránka" value={filter} className="w-full rounded-xl border border-line bg-cream p-2 text-base md:text-sm"
           onChange={event => {
             navigate(event.target.value ? '/chaty?stanice=' + event.target.value : '/chaty')
           }}>
@@ -34,7 +34,7 @@ export default function ChatList() {
         <label className="flex items-center gap-2 rounded-xl border border-line bg-cream px-3 py-2">
           <Search size={16} />
           <input aria-label="Hledat chat" type="search" placeholder="Hledat chat…" value={query}
-            onChange={event => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            onChange={event => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent text-base md:text-sm outline-none" />
         </label>
       </div>
       {inbox.error && <p role="alert" className="p-4">{inbox.error.message}</p>}

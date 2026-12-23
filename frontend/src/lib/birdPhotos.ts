@@ -111,4 +111,156 @@ export const photos: Record<string, [url: string, author: string, license: strin
     'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Northern-Lapwing-Vanellus-vanellus.jpg/500px-Northern-Lapwing-Vanellus-vanellus.jpg',
     "Andreas Trepte", 'CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5',
   ],
+  'Alauda arvensis': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Skylark_2%2C_Lake_District%2C_England_-_June_2009.jpg/500px-Skylark_2%2C_Lake_District%2C_England_-_June_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "User:Diliff", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0",
+  ],
+  'Caprimulgus europaeus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/%C5%9Eivanxap%C3%AEnok.jpg/500px-%C5%9Eivanxap%C3%AEnok.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Dûrzan cîrano", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0",
+  ],
+  'Carduelis carduelis': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/072_Wild_European_goldfinch_at_the_Parc_Jura_vaudois_Photo_by_Giles_Laurent.jpg/500px-072_Wild_European_goldfinch_at_the_Parc_Jura_vaudois_Photo_by_Giles_Laurent.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Giles Laurent", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Charadrius dubius': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Charadrius_dubius_-_Little_ringed_plover_05.jpg/500px-Charadrius_dubius_-_Little_ringed_plover_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Zeynel Cebeci", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Chloris chloris': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Chloris_chloris_%28profile%29.jpg/500px-Chloris_chloris_%28profile%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Martin Kunz", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0",
+  ],
+  'Ciconia nigra': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Ciconia_nigra_-Kruger_National_Park-8.jpg/500px-Ciconia_nigra_-Kruger_National_Park-8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Chris Eason", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0",
+  ],
+  'Coccothraustes coccothraustes': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Hawfinch_%28Coccothraustes_coccothraustes%29_male_Drenthe.jpg/500px-Hawfinch_%28Coccothraustes_coccothraustes%29_male_Drenthe.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Charles J. Sharp", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Coloeus monedula': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Nordic_jackdaw_%2852563242448%29.jpg/500px-Nordic_jackdaw_%2852563242448%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "hedera.baltica from Wrocław, Poland", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0",
+  ],
+  'Corvus corax': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Corvus_corax_clarionensis%2C_Point_Reyes_National_Seashore.jpg/500px-Corvus_corax_clarionensis%2C_Point_Reyes_National_Seashore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Frank Schulenburg", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Coturnix coturnix': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Coturnix_coturnix%2C_Fraunberg%2C_Bayern%2C_Deutschland_1%2C_Ausschnitt.jpg/500px-Coturnix_coturnix%2C_Fraunberg%2C_Bayern%2C_Deutschland_1%2C_Ausschnitt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "christoph_moning", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0",
+  ],
+  'Cyanistes caeruleus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Eurasian_blue_tit_Lancashire.jpg/500px-Eurasian_blue_tit_Lancashire.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Francis Franklin", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0",
+  ],
+  'Delichon urbicum': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Mehlschwalbe_Delichon_urbicum.jpg/500px-Mehlschwalbe_Delichon_urbicum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Andreas Trepte", "CC BY-SA 2.5", "https://creativecommons.org/licenses/by-sa/2.5",
+  ],
+  'Dendrocopos medius': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/%D0%A1%D1%80%D0%B5%D0%B4%D0%BD%D0%B8%D0%B9_%D0%BF%D1%91%D1%81%D1%82%D1%80%D1%8B%D0%B9_%D0%B4%D1%8F%D1%82%D0%B5%D0%BB_%28Dendrocoptes_medius%29%2C_%D0%91%D0%B8%D1%82%D1%86%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BB%D0%B5%D1%81.jpg/500px-%D0%A1%D1%80%D0%B5%D0%B4%D0%BD%D0%B8%D0%B9_%D0%BF%D1%91%D1%81%D1%82%D1%80%D1%8B%D0%B9_%D0%B4%D1%8F%D1%82%D0%B5%D0%BB_%28Dendrocoptes_medius%29%2C_%D0%91%D0%B8%D1%82%D1%86%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BB%D0%B5%D1%81.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Dion Art", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Dendrocopos minor': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Male_lesser_spotted_woodpecker_%28Dryobates_minor%29.png/500px-Male_lesser_spotted_woodpecker_%28Dryobates_minor%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Andrey Gulivanov", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0",
+  ],
+  'Egretta garzetta': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Little_egret_%28Egretta_garzetta%29_Photograph_by_Shantanu_Kuveskar.jpg/500px-Little_egret_%28Egretta_garzetta%29_Photograph_by_Shantanu_Kuveskar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Shantanu Kuveskar", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Falco peregrinus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Falco_peregrinus_m_Humber_Bay_Park_Toronto.jpg/500px-Falco_peregrinus_m_Humber_Bay_Park_Toronto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Mykola Swarnyk", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0",
+  ],
+  'Garrulus glandarius': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Garrulus_glandarius_1_Luc_Viatour.jpg/500px-Garrulus_glandarius_1_Luc_Viatour.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Luc Viatour", "CC BY-SA 3.0", "http://creativecommons.org/licenses/by-sa/3.0/",
+  ],
+  'Grus grus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Common_crane_grus_grus.jpg/500px-Common_crane_grus_grus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Andreas Trepte", "CC BY-SA 2.5", "https://creativecommons.org/licenses/by-sa/2.5",
+  ],
+  'Jynx torquilla': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Jynx_torquilla_%D0%BA%D1%80%D1%83%D1%82%D0%B8%D0%B3%D0%BE%D0%BB%D0%BE%D0%B2%D0%BA%D0%B0.jpg/500px-Jynx_torquilla_%D0%BA%D1%80%D1%83%D1%82%D0%B8%D0%B3%D0%BE%D0%BB%D0%BE%D0%B2%D0%BA%D0%B0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Бусел В.А.", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Lanius collurio': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Red-backed_shrike.jpg/500px-Red-backed_shrike.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Antonios Tsaknakis", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Merops apiaster': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Bee-eater_%2819270331108%29.jpg/500px-Bee-eater_%2819270331108%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Andy Morffew from Itchen Abbas, Hampshire, UK", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0",
+  ],
+  'Microcarbo pygmaeus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Microcarbo_pygmaeus_-_Pygmy_cormorant.jpg/500px-Microcarbo_pygmaeus_-_Pygmy_cormorant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Warrieboy", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Otis tarda': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Drop_f%C3%BAzat%C3%BD_%28Otis_tarda%29_%282416576086%29.jpg/500px-Drop_f%C3%BAzat%C3%BD_%28Otis_tarda%29_%282416576086%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Andrej Chudý from Slovakia", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0",
+  ],
+  'Passer domesticus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/House_sparrow_male_in_Prospect_Park_%2853532%29.jpg/500px-House_sparrow_male_in_Prospect_Park_%2853532%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Rhododendrites", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Passer montanus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Tree_Sparrow_August_2007_Osaka_Japan.jpg/500px-Tree_Sparrow_August_2007_Osaka_Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Laitche", "Public domain", "",
+  ],
+  'Perdix perdix': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Perdix_perdix_Turvey_3.jpg/500px-Perdix_perdix_Turvey_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "david galavan", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0",
+  ],
+  'Periparus ater': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Coal_Tit_2026_03_23.jpg/500px-Coal_Tit_2026_03_23.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Alexis Lours", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0",
+  ],
+  'Phoenicurus ochruros': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Rougequeue_noir_ichkeul058_%28cropped%29.jpg/500px-Rougequeue_noir_ichkeul058_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "El Golli Mohamed", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Poecile palustris': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Sumpfmeise_im_NSG_Hirschacker_und_Dossenwald_2.jpg/500px-Sumpfmeise_im_NSG_Hirschacker_und_Dossenwald_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Stephan Sprinz", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0",
+  ],
+  'Serinus serinus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/European_serin_%28Serinus_serinus%29_male.jpg/500px-European_serin_%28Serinus_serinus%29_male.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Charles J. Sharp", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Spinus spinus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Eurasian_siskin_%28Spinus_spinus%29_male_Biebrzanski.jpg/500px-Eurasian_siskin_%28Spinus_spinus%29_male_Biebrzanski.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Charles J. Sharp", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Sturnus vulgaris': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Common_starling_%28Sturnus_vulgaris%29_breeding_male_Marken.jpg/500px-Common_starling_%28Sturnus_vulgaris%29_breeding_male_Marken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Charles J. Sharp", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Tachybaptus ruficollis': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Little_grebe_Zwergtaucher.jpg/500px-Little_grebe_Zwergtaucher.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Andreas Trepte", "CC BY-SA 2.5", "https://creativecommons.org/licenses/by-sa/2.5",
+  ],
+  'Tetrao urogallus': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/David_Palmer_Capercaillie.jpg/500px-David_Palmer_Capercaillie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "David Palmer", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0",
+  ],
+  'Tetrax tetrax': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Little_Bustard_%28Tetrax_tetrax%29%2C_Castuera%2C_Extremadura%2C_Spain.jpg/500px-Little_Bustard_%28Tetrax_tetrax%29%2C_Castuera%2C_Extremadura%2C_Spain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Francesco Veronesi", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0",
+  ],
+  'Turdus philomelos': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/%D0%9F%D0%B5%D0%B2%D1%87%D0%B8%D0%B9_%D0%B4%D1%80%D0%BE%D0%B7%D0%B4_%D0%BD%D0%B0_%D0%BF%D0%B5%D0%BD%D1%8C%D0%BA%D0%B5_%28Turdus_philomelos%29%2C_%D0%91%D0%B8%D1%82%D1%86%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BB%D0%B5%D1%81.jpg/500px-%D0%9F%D0%B5%D0%B2%D1%87%D0%B8%D0%B9_%D0%B4%D1%80%D0%BE%D0%B7%D0%B4_%D0%BD%D0%B0_%D0%BF%D0%B5%D0%BD%D1%8C%D0%BA%D0%B5_%28Turdus_philomelos%29%2C_%D0%91%D0%B8%D1%82%D1%86%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BB%D0%B5%D1%81.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Dion Art", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0",
+  ],
+  'Turdus pilaris': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Turdus_pilaris_EM1B9020_%2834450664312%29.jpg/500px-Turdus_pilaris_EM1B9020_%2834450664312%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Bengt Nyman from Vaxholm, Sweden", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0",
+  ],
+  'Upupa epops': [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Israel._Eurasian_Hoopoe_%286497645007%29.jpg/500px-Israel._Eurasian_Hoopoe_%286497645007%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "Greg Schechter from San Francisco, USA", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0",
+  ],
 }

@@ -145,6 +145,12 @@ class Zapisnik(Base):
 
 class ZapisnikPtaky(Base):
     __tablename__ = "zapisnik_ptaky"
+    photo_key: Mapped[str | None] = mapped_column(String(37))
+
+    @property
+    def has_photo(self) -> bool:
+        return bool(self.photo_key)
+
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
