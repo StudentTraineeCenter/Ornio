@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import StationTeam from '../components/StationTeam'
 import { useTeam } from '../api/team'
 import { Landmark, MapPin } from 'lucide-react'
@@ -151,15 +152,19 @@ export default function StationsPage({ admin = false }: { admin?: boolean }) {
     ? row.status === filter
     : row.status !== 'approved' || !team.data?.some(station => station.id === row.id))
   return (
-    <div className="flex h-dvh flex-col bg-cream text-night">
+    <div className="ornio-admin flex h-dvh flex-col bg-cream text-night">
       <TopBar />
       <main className="ornio-terrain relative isolate flex-1 overflow-y-auto">
         <ContourLines />
         <div className="mx-auto max-w-4xl space-y-5 p-4 md:p-8">
           <header className="flex flex-wrap items-center justify-between gap-4">
-            <h1 className="flex items-center gap-3 text-3xl"><Landmark />{admin ? 'Ověřování stanic' : 'Moje stanice'}</h1>
+            <div className="space-y-2">
+              {!admin && <Link className="text-sm font-semibold hover:underline" to="/stanice-verejne">← Všechny stanice</Link>}
+              <h1 className="flex items-center gap-3 text-3xl"><Landmark />{admin ? 'Ověřování stanic' : 'Moje stanice'}</h1>
+            </div>
             {!admin && !form && <button className={button + ' bg-pine'} onClick={() => setForm(true)}>Přihlásit stanici</button>}
           </header>
+          {admin && <Link className="inline-block rounded-xl bg-pine px-4 py-2" to="/vyzkum/ochrana">Ochrana citlivých druhů</Link>}
           {admin && <nav className="flex flex-wrap gap-2">
             {(Object.keys(statuses) as Status[]).map(status => (
               <button key={status} aria-pressed={status === filter} className={button + (status === filter ? ' bg-pine' : ' bg-cream')}
@@ -174,6 +179,7 @@ export default function StationsPage({ admin = false }: { admin?: boolean }) {
           {query.isLoading && <p>Načítám…</p>}
           {query.error && <p role="alert">{query.error.message}</p>}
           {query.data && !visible.length && !form && admin && <p className={panel}>V této kategorii nejsou žádné stanice.</p>}
+          {!admin && visible.length > 0 && <h2 className="text-2xl">Moje žádosti</h2>}
           {visible.map(row => (
             <article key={row.id} className={panel + ' [overflow-wrap:anywhere]'}>
               <div className="flex flex-wrap items-center justify-between gap-2">

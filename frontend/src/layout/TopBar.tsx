@@ -7,7 +7,7 @@ import { BookOpen, Feather, Library, Menu, Moon, Sun, X } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, clearToken } from '../api/client'
 import { useMe } from '../auth/useMe'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useMatch, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 
 const profileAction = ({ isActive }: { isActive: boolean }) =>
@@ -46,19 +46,20 @@ export default function TopBar() {
   }
 
   const [otevreno, setOtevreno] = useState(false)
-  const directoryLink = <NavLink to="/stanice-verejne" className={prepinac} onClick={() => setOtevreno(false)}>
+  const myStations = useMatch('/stanice')
+  const directoryLink = <NavLink to="/stanice-verejne" className={({ isActive }) => prepinac({ isActive: isActive || !!myStations })} onClick={() => setOtevreno(false)}>
     <Landmark size={16} /> Stanice {invites > 0 && <span>({invites})</span>}
   </NavLink>
   const chatLink = (
     <NavLink to="/chaty" className={prepinac} onClick={() => setOtevreno(false)}>
       <MessagesSquare size={16} /> Chaty
-      {unread > 0 && <span className="rounded-full bg-lime px-2 text-xs text-[#123e33]">{unread}</span>}
+      {unread > 0 && <span className="rounded-full bg-lime px-2 text-xs text-[color:var(--nav-ink,#123e33)]">{unread}</span>}
     </NavLink>
   )
   const friendsLink = (
     <NavLink to="/pratele" className={prepinac} onClick={() => setOtevreno(false)}>
       <Users size={16} /> Přátelé
-      {count > 0 && <span aria-label={count + ' žádostí'} className="rounded-full bg-lime px-2 text-xs text-[#123e33]">{count}</span>}
+      {count > 0 && <span aria-label={count + ' žádostí'} className="rounded-full bg-lime px-2 text-xs text-[color:var(--nav-ink,#123e33)]">{count}</span>}
     </NavLink>
   )
   const [tmavyRezim, setTmavyRezim] = useState(() => {
@@ -75,7 +76,7 @@ export default function TopBar() {
     <header className="relative z-10 shrink-0 ornio-topbar text-white">
       <div className="flex items-center justify-between gap-1 px-2 py-3 md:px-6">
         <NavLink to={logoTarget} onClick={() => setOtevreno(false)} className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#d1eee3]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[color:var(--nav-icon,#d1eee3)]">
             <Feather size={20} />
           </span>
           <span className="ornio-logo text-2xl font-semibold text-white">Ornio</span>
@@ -127,7 +128,7 @@ export default function TopBar() {
             >
               <summary
                 aria-label={`Profil: ${user.username}`}
-                className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-[#deebdc] text-sm font-semibold text-[#123e33]"
+                className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-[var(--nav-badge,#deebdc)] text-sm font-semibold text-[color:var(--nav-ink,#123e33)]"
               >
                 <ProfilePicture user={user} />
               </summary>

@@ -96,13 +96,85 @@ a.bg-night {
   background:
     radial-gradient(ellipse 75% 68% at 100% 0%, var(--terrain-glow), transparent),
     radial-gradient(ellipse 65% 60% at 0% 100%, var(--terrain-glow), transparent),
-    var(--color-cream);
+    var(--terrain-base, var(--color-cream));
 }
 
 :root.dark .ornio-terrain {
   --terrain-glow: #15463d;
   --terrain-ink: #a1e4ce;
   --contour-opacity: 0.06;
+}
+
+.ornio-admin {
+  --color-lime: #d7edff;
+  --color-moss: #679ac9;
+  --color-fern: #185c98;
+  --color-pine: #174e85;
+  --color-night: #102f50;
+  --color-cream: #f7fbff;
+  --color-sand: #e8f2fc;
+  --color-line: #b3cde6;
+  --color-muted: #405f7e;
+  --color-on-dark: #f5faff;
+  --nav-ink: #103457;
+  --nav-icon: #d7edff;
+  --nav-badge: #d7edff;
+  --station-pin: #175ea8;
+  --station-bubble: var(--color-pine);
+  --admin-bar: linear-gradient(105deg, #102f50, #174e85 52%, #246ca6);
+  accent-color: var(--color-fern);
+}
+
+:root.dark .ornio-admin {
+  --color-lime: #cde9ff;
+  --color-moss: #7fb9ec;
+  --color-fern: #96ceff;
+  --color-pine: #245c91;
+  --color-night: #eff7ff;
+  --color-cream: #0e1c2a;
+  --color-sand: #152f48;
+  --color-line: #385e80;
+  --color-muted: #b1cce5;
+  --admin-bar: linear-gradient(105deg, #0b223c, #143d64 52%, #1b507d);
+}
+
+.ornio-admin .ornio-topbar {
+  background: var(--admin-bar);
+}
+
+.ornio-admin a.top-nav-active {
+  background: var(--nav-badge);
+  color: var(--nav-ink);
+}
+
+:root.dark .ornio-admin .ornio-hnizdici-widget {
+  background-color: #1b4266;
+}
+
+:root.dark .ornio-admin .ornio-hnizdici-widget a:is(:hover, :focus-visible) {
+  background-color: #27557e;
+}
+
+.ornio-admin .ornio-terrain {
+  --terrain-base: #c9e2fa;
+  --terrain-glow: #78ade0;
+  --terrain-ink: #1b497a;
+}
+
+:root.dark .ornio-admin .ornio-terrain {
+  --terrain-base: #0e1c2a;
+  --terrain-glow: #23465f;
+  --terrain-ink: #acd8f5;
+}
+
+.ornio-admin :is(a, button).bg-pine {
+  background-color: var(--color-pine);
+  color: #fff;
+  border-color: #ffffff40;
+}
+
+.ornio-admin :is(a, button).bg-pine:hover {
+  filter: brightness(1.12);
 }
 
 .ornio-contours {
@@ -170,6 +242,22 @@ a.top-nav-active {
 a {
   text-decoration: none;
   color: inherit;
+}
+
+.ornio-research-link {
+  background-color: #fce8e6;
+  color: #a32929;
+  --research-hover: #f8d3d0;
+}
+
+:root.dark .ornio-research-link {
+  background-color: #402426;
+  color: #ffa8a8;
+  --research-hover: #562d30;
+}
+
+a.ornio-research-link:hover {
+  background-color: var(--research-hover);
 }
 
 a:hover,

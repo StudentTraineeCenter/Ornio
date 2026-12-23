@@ -89,7 +89,7 @@ function Room({ sid, customer }: { sid: string; customer?: string }) {
         {query.hasNextPage && <button disabled={query.isFetching} onClick={() => query.fetchNextPage()}>Starší zprávy</button>}
         {!messages.length && <p className="text-center text-muted">Zprávu uvidí správci a operátoři stanice.</p>}
         {messages.map(m => <article key={m.id} className={'w-fit max-w-[85%] rounded-2xl border border-line p-3 md:max-w-[min(75%,48rem)] ' +
-          (m.team === !!customer ? 'ml-auto bg-[#15483e] text-white' : 'bg-cream')}>
+          (m.team === !!customer ? 'ml-auto bg-[var(--station-bubble,#15483e)] text-white' : 'bg-cream')}>
           {m.photo && <ChatPhoto path={base + '/photos/' + m.id + suffix} />}
           {m.species && <Link className="underline" to={'/encyklopedie/' + m.bird_id}>{m.species}</Link>}
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.body}</p>
