@@ -24,9 +24,10 @@ class ResearchTests(unittest.TestCase):
         conn.exec_driver_sql("ALTER TABLE zapisniky DROP COLUMN IF EXISTS research_excluded")
         conn.exec_driver_sql("ALTER TABLE zapisnik_ptaky DROP COLUMN IF EXISTS bird_count")
         conn.exec_driver_sql("""ALTER TABLE ptaky ADD typ_ptaka_id uuid DEFAULT gen_random_uuid(),
-            ADD nazev_lat text DEFAULT 'test', ADD jak_poznat text DEFAULT '',
-            ADD rozsireni text DEFAULT '', ADD potrava text DEFAULT '',
-            ADD hnizdi_od_mesic int DEFAULT 1, ADD hnizdi_do_mesic int DEFAULT 5""")
+            ADD nazev_sk text, ADD biologie text DEFAULT '', ADD status text[] DEFAULT '{}',
+            ADD nazev_lat text DEFAULT 'test', ADD poznavani_v_prirode text DEFAULT '',
+            ADD rozsireni_a_biotop text DEFAULT '', ADD potrava text DEFAULT '',
+            ADD hnizdi_od int DEFAULT 1, ADD hnizdi_do int DEFAULT 5""")
         conn.exec_driver_sql((Path(__file__).resolve().parents[1] / "database/research.sql").read_text())
         conn.exec_driver_sql("CREATE TABLE typy_ptaku (id uuid PRIMARY KEY, nazev text)")
         self.bird = str(uuid4())

@@ -73,8 +73,8 @@ class ChatTests(unittest.TestCase):
     def test_species_and_history(self):
         db = self.client.app.dependency_overrides[chat.get_db]()
         bird = Ptaky(id=uuid4(), typ_ptaka_id=uuid4(), nazev_cz="Labuť velká",
-                     nazev_lat="Cygnus olor", jak_poznat="", rozsireni="", potrava="",
-                     hnizdi_od_mesic=3, hnizdi_do_mesic=7)
+                     nazev_lat="Cygnus olor", poznavani_v_prirode="", rozsireni_a_biotop="", potrava="",
+                     hnizdi_od=3, hnizdi_do=7)
         db.add(bird)
         db.commit()
         self.assertEqual(self.client.post(self.ab, data={"bird_id": str(uuid4())}).status_code, 404)
