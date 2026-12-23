@@ -3,37 +3,21 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Bird, Camera, ImagePlus, MessagesSquare, Pencil, Send, Trash2, X } from 'lucide-react'
 import { getPtaky } from '../api'
-import { API_URL, api, getToken } from '../api/client'
+import ChatPhoto from '../components/ChatPhoto'
+import { api } from '../api/client'
 import { typing, useInbox, type History, type Message } from '../api/chat'
 import ProfilePicture from '../components/ProfilePicture'
-
-function Photo({ id }: { id: number }) {
-  const photo = useQuery({
-    queryKey: ['chat-photo', id],
-    queryFn: async ({ signal }) => {
-      const response = await fetch(API_URL + '/chat/photos/' + id, {
-        headers: { Authorization: 'Bearer ' + getToken() }, signal,
-      })
-      if (!response.ok) throw new Error('Fotografie není dostupná.')
-      return response.blob()
-    },
-    staleTime: Infinity,
-    gcTime: 0,
-  })
-  const image = useRef<HTMLImageElement>(null)
-  useEffect(() => {
-    if (!photo.data || !image.current) return
-    const url = URL.createObjectURL(photo.data)
-    image.current.src = url
-    return () => URL.revokeObjectURL(url)
-  }, [photo.data])
-  return photo.error ? <span>{photo.error.message}</span> :
-    <img ref={image} alt="Fotografie v chatu" className="mb-2 h-52 w-72 max-w-full rounded-lg object-contain" />
-}
 
 export default function ChatPage() {
   const { peer } = useParams()
   const [params] = useSearchParams()
+  if (!peer && params.has('stanice')) return (
+    <div className="grid h-full place-content-center gap-3 text-center">
+      <MessagesSquare className="mx-auto text-fern" size={40} />
+      <h1 className="text-3xl">Schránka stanice</h1>
+      <p>Vyberte konverzaci v seznamu vlevo.</p>
+    </div>
+  )
   if (peer) return <Conversation key={peer} peer={peer} />
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
@@ -166,7 +150,7 @@ function Conversation({ peer }: { peer: string }) {
           {messages.map(m => (
             <article key={m.id} className={'w-fit max-w-[88%] min-w-0 rounded-2xl border border-line px-4 py-3 md:max-w-[min(75%,48rem)] ' +
               (m.mine ? 'ml-auto rounded-br-sm bg-[#15483e] text-white' : 'rounded-bl-sm bg-cream')}>
-              {m.photo && <Photo id={m.id} />}
+              {m.photo && <ChatPhoto path={'/chat/photos/' + m.id} />}
               {m.species && <Link className="mb-1 flex items-center gap-2 font-semibold underline" to={'/encyklopedie/' + m.bird_id}>
                 <Bird size={18} />{m.species}</Link>}
               <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.body}</p>
