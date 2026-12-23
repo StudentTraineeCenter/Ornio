@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import StationTeam from '../components/StationTeam'
 import { Landmark, MapPin } from 'lucide-react'
 import { api, API_URL, getToken } from '../api/client'
 import TopBar from '../layout/TopBar'
@@ -14,9 +15,11 @@ type Status = keyof typeof statuses
 type Station = {
   id: string; name: string; applicant: string; website: string; email: string
   latitude: number; longitude: number; status: Status; reason: string | null
+  proposed_name?: string; proposed_lat?: number; proposed_lon?: number
   has_document: boolean; created_at: string
 }
-type Entry = { station_id: string; username: string; action: Action | 'submitted'; reason: string | null; created_at: string }
+const eventLabels = { ...actions, submitted: 'Podání žádosti', change: 'Návrh změny', change_approve: 'Změna schválena', change_reject: 'Změna zamítnuta' }
+type Entry = { station_id: string; username: string; action: keyof typeof eventLabels; reason: string | null; created_at: string }
 type Result = { applications: Station[]; admin?: boolean; events?: Entry[] }
 const field = 'mt-1 block w-full rounded-xl border border-line bg-cream px-3 py-2'
 const panel = 'space-y-4 rounded-2xl border border-line bg-sand p-5 md:p-6'
@@ -77,7 +80,13 @@ function Review({ station, events }: { station: Station; events: Entry[] }) {
     mutationFn: (action: Action) => api('/stations/' + station.id + '/decision', {
       method: 'POST', body: JSON.stringify({ action, reason }),
     }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['stations'] }),
+    onSuccess: () => qc.invalidateQueries(),
+  })
+  const review = useMutation({
+    mutationFn: (action: 'approve' | 'reject') => api('/team/' + station.id + '/review', {
+      method: 'POST', body: JSON.stringify({ action, reason }),
+    }),
+    onSuccess: () => qc.invalidateQueries(),
   })
   const download = useMutation({
     mutationFn: async () => {
@@ -94,6 +103,12 @@ function Review({ station, events }: { station: Station; events: Entry[] }) {
   })
   return (
     <div className="space-y-3 border-t border-line pt-4">
+      {station.proposed_name && station.status === 'approved' && <div className="space-y-2 rounded-xl bg-cream p-4">
+        <p>Navrhovaná změna · {station.proposed_name} · {station.proposed_lat}, {station.proposed_lon}</p>
+        <button className={button} disabled={review.isPending} onClick={() => review.mutate('approve')}>Schválit změnu</button>
+        <button className={button} disabled={review.isPending || !reason.trim()} onClick={() => review.mutate('reject')}>Zamítnout změnu</button>
+        {review.error && <p role="alert">{review.error.message}</p>}
+      </div>}
       {station.has_document && <button className={button} disabled={download.isPending} onClick={() => download.mutate()}>Stáhnout doklad (PDF)</button>}
       {options[station.status].length > 0 && <>
         <label className="block text-sm">Důvod pro žadatele (povinný při zamítnutí nebo pozastavení)
@@ -113,7 +128,7 @@ function Review({ station, events }: { station: Station; events: Entry[] }) {
       <details className="text-sm">
         <summary className="cursor-pointer">Historie rozhodnutí ({events.length})</summary>
         {events.map(entry => <p key={entry.created_at} className="mt-2">
-          {date(entry.created_at)} · {entry.username} · {entry.action === 'submitted' ? 'Podání žádosti' : actions[entry.action]} {entry.reason}
+          {date(entry.created_at)} · {entry.username} · {eventLabels[entry.action]} {entry.reason}
         </p>)}
       </details>
     </div>
@@ -129,6 +144,7 @@ export default function StationsPage({ admin = false }: { admin?: boolean }) {
     retry: false,
   })
   const rows = query.data?.applications ?? []
+  const pendingChanges = rows.filter(row => row.status === 'approved' && row.proposed_name)
   const visible = rows.filter(row => !admin || row.status === filter)
   return (
     <div className="flex h-dvh flex-col bg-cream text-night">
@@ -146,10 +162,14 @@ export default function StationsPage({ admin = false }: { admin?: boolean }) {
                 onClick={() => setFilter(status)}>{statuses[status]} ({rows.filter(row => row.status === status).length})</button>
             ))}
           </nav>}
+          {admin && pendingChanges.length > 0 && <button className={button} onClick={() => setFilter('approved')}>
+            Změny k ověření ({pendingChanges.length}) →
+          </button>}
+          {!admin && !form && <StationTeam />}
           {!admin && form && <Application key={form === true ? 'new' : form.id} previous={form === true ? undefined : form} close={() => setForm(null)} />}
           {query.isLoading && <p>Načítám…</p>}
           {query.error && <p role="alert">{query.error.message}</p>}
-          {query.data && !visible.length && !form && <p className={panel}>{admin ? 'V této kategorii nejsou žádné stanice.' : 'Zastupujete ornitologickou stanici? Přihlaste ji k ručnímu ověření správcem Ornio.'}</p>}
+          {query.data && !visible.length && !form && admin && <p className={panel}>V této kategorii nejsou žádné stanice.</p>}
           {visible.map(row => (
             <article key={row.id} className={panel + ' [overflow-wrap:anywhere]'}>
               <div className="flex flex-wrap items-center justify-between gap-2">

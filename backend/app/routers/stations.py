@@ -113,7 +113,7 @@ def apply_station(name: str = Form(max_length=150), website: HttpUrl = Form(),
 
 @router.get("/admin")
 def dashboard(admin: Users = Depends(require_admin), db: Session = Depends(get_db)):
-    rows = db.execute(text("SELECT " + FIELDS + FROM +
+    rows = db.execute(text("SELECT " + FIELDS + ", s.proposed_name,s.proposed_lat,s.proposed_lon " + FROM +
                            "ORDER BY s.created_at DESC")).mappings().all()
     events = db.execute(text("""SELECT e.station_id, e.action, e.reason, e.created_at, u.username
         FROM station_events e JOIN users u ON u.id=e.actor_id ORDER BY e.id DESC""")).mappings().all()
@@ -135,11 +135,14 @@ def decide(station: UUID, decision: Decision, admin: Users = Depends(require_adm
     if new in ("rejected", "suspended") and not reason:
         raise HTTPException(422, "Uveďte důvod rozhodnutí.")
     row = db.execute(text("""UPDATE stations SET status=:new, reason=:reason,
-        administrator_id=CASE WHEN :new='approved' THEN applicant_id ELSE administrator_id END
+        administrator_id=CASE WHEN :new='approved' AND administrator_id IS NULL THEN applicant_id ELSE administrator_id END
         WHERE id=:id AND status=:old AND applicant_id<>:uid RETURNING id"""),
         dict(new=new, old=old, reason=reason, id=station, uid=admin.id)).first()
     if not row:
         raise HTTPException(409, "Stav se změnil nebo jde o vlastní žádost.")
+    if decision.action == "approve":
+        db.execute(text("""INSERT INTO station_staff(station_id,user_id,role,accepted)
+            SELECT id,administrator_id,'admin',true FROM stations WHERE id=:id"""), {"id": station})
     record(db, station, admin.id, decision.action, reason)
     db.commit()
 

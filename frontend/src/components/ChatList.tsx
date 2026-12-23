@@ -1,13 +1,22 @@
 import { useState } from 'react'
-import { Link, NavLink, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
+import { useStationInbox, useTeam } from '../api/team'
 import { useInbox } from '../api/chat'
 import ProfilePicture from './ProfilePicture'
 
 export default function ChatList() {
   const [query, setQuery] = useState('')
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const inbox = useInbox()
+  const team = useTeam()
+  const station = params.get('stanice')
+  const filter = station ?? ''
+  const threads = useStationInbox()
+  const groups = team.data?.filter(s => s.accepted && s.role !== 'researcher')
+  const stationRows = threads.data?.filter(t => (filter ? t.team && t.station_id === filter : !t.team) &&
+    (t.team ? t.username : t.name).toLowerCase().includes(query.trim().toLowerCase()))
   const bird = params.get('druh')
   const rows = inbox.data?.filter(item => (!bird || item.friend) &&
     item.person.username.toLowerCase().includes(query.trim().toLowerCase()))
@@ -15,6 +24,13 @@ export default function ChatList() {
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="sticky top-0 z-10 space-y-3 border-b border-line bg-sand p-4">
         <h2 className="text-xl">{bird ? 'Vyberte příjemce' : 'Chaty'}</h2>
+        {!bird && (!!groups?.length || filter) && <select aria-label="Schránka" value={filter} className="w-full rounded-xl border border-line bg-cream p-2 text-sm"
+          onChange={event => {
+            navigate(event.target.value ? '/chaty?stanice=' + event.target.value : '/chaty')
+          }}>
+          <option value="">Osobní zprávy</option>
+          {groups?.map(s => <option key={s.id} value={s.id}>{s.name} ({threads.data?.filter(t => t.team && t.station_id === s.id).reduce((n,t) => n+t.unread,0) ?? 0})</option>)}
+        </select>}
         <label className="flex items-center gap-2 rounded-xl border border-line bg-cream px-3 py-2">
           <Search size={16} />
           <input aria-label="Hledat chat" type="search" placeholder="Hledat chat…" value={query}
@@ -23,10 +39,21 @@ export default function ChatList() {
       </div>
       {inbox.error && <p role="alert" className="p-4">{inbox.error.message}</p>}
       {inbox.isLoading && <p className="p-4">Načítám…</p>}
-      {rows?.length === 0 && <p className="p-4 text-sm">{query ? 'Žádné výsledky.' :
+      {threads.error && <p role="alert">{threads.error.message}</p>}
+      {!bird && stationRows?.map(t => (
+        <NavLink key={t.station_id + t.customer_id} className={({ isActive }) =>
+          'mx-2 my-1 block rounded-xl p-3 hover:bg-cream ' + (isActive ? 'bg-cream' : '')}
+          to={'/chaty/stanice/' + t.station_id + (t.team ? '/' + t.customer_id + '?stanice=' + t.station_id : '')}>
+          <div className="text-xs text-fern">{t.team ? t.assigned || 'Nepřiřazeno' : 'Ověřená stanice'}</div>
+          <strong>{t.team ? t.username : t.name} {t.unread > 0 && '· ' + t.unread}</strong>
+          <p className="truncate text-sm text-muted">{t.preview}</p>
+        </NavLink>
+      ))}
+      {filter && !stationRows?.length && <p className="p-4 text-sm">Žádné zprávy stanice.</p>}
+      {!filter && !stationRows?.length && rows?.length === 0 && <p className="p-4 text-sm">{query ? 'Žádné výsledky.' :
         <Link to="/pratele/hledat">Najít přátele →</Link>}</p>}
       <div className="space-y-1 p-2">
-        {rows?.map(({ person, preview, online, sent_at, unread, friend }) => (
+        {!filter && rows?.map(({ person, preview, online, sent_at, unread, friend }) => (
           <NavLink key={person.id} to={'/chaty/' + person.id + (bird ? '?druh=' + encodeURIComponent(bird) : '')}
             className={({ isActive }) => 'flex items-center gap-3 rounded-xl p-3 ' + (isActive ? 'bg-cream shadow-sm' : 'hover:bg-cream')}>
             <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-pine text-lime">
