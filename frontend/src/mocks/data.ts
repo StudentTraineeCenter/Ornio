@@ -198,6 +198,7 @@ export const zapisniky: Zapisnik[] = [
     cas_do: '2026-04-12T09:15:00',
     poznamky:
       'Ráno mlha, po osmé se vyjasnilo. U rákosí bylo slyšet spoustu zpěvu.',
+    research_excluded: false,
     viditelnost: 'soukromy',
   },
   {
@@ -208,6 +209,7 @@ export const zapisniky: Zapisnik[] = [
     cas_od: '2026-04-03T08:00:00',
     cas_do: '2026-04-03T12:30:00',
     poznamky: 'Chladno, ale slunečno. Strakapoud bubnoval na suchém kmeni.',
+    research_excluded: false,
     viditelnost: 'pratele',
   },
   {
@@ -218,6 +220,7 @@ export const zapisniky: Zapisnik[] = [
     cas_od: '2026-05-20T17:00:00',
     cas_do: '2026-05-20T19:30:00',
     poznamky: 'Podvečer u řeky, ledňáček přelétl dvakrát nad hladinou.',
+    research_excluded: false,
     viditelnost: 'soukromy',
   },
 ]
@@ -228,6 +231,7 @@ export const spatreni: Spatreni[] = [
   // Rybník Amerika
   {
     id: uuid(501),
+    bird_count: null,
     zapisnik_id: ZAP.amerika,
     ptak_id: PTAK.rybak,
     chovani: '',
@@ -236,6 +240,7 @@ export const spatreni: Spatreni[] = [
   },
   {
     id: uuid(502),
+    bird_count: null,
     zapisnik_id: ZAP.amerika,
     ptak_id: PTAK.lednacek,
     chovani: '',
@@ -244,6 +249,7 @@ export const spatreni: Spatreni[] = [
   },
   {
     id: uuid(503),
+    bird_count: null,
     zapisnik_id: ZAP.amerika,
     ptak_id: PTAK.cejka,
     chovani: '',
@@ -252,6 +258,7 @@ export const spatreni: Spatreni[] = [
   },
   {
     id: uuid(504),
+    bird_count: null,
     zapisnik_id: ZAP.amerika,
     ptak_id: PTAK.cejka,
     chovani: '',
@@ -262,6 +269,7 @@ export const spatreni: Spatreni[] = [
   // Slavkovský les
   {
     id: uuid(505),
+    bird_count: null,
     zapisnik_id: ZAP.slavkovsky,
     ptak_id: PTAK.strakapoud,
     chovani: '',
@@ -270,6 +278,7 @@ export const spatreni: Spatreni[] = [
   },
   {
     id: uuid(506),
+    bird_count: null,
     zapisnik_id: ZAP.slavkovsky,
     ptak_id: PTAK.kos,
     chovani: '',
@@ -278,6 +287,7 @@ export const spatreni: Spatreni[] = [
   },
   {
     id: uuid(507),
+    bird_count: null,
     zapisnik_id: ZAP.slavkovsky,
     ptak_id: PTAK.kane,
     chovani: '',
@@ -288,6 +298,7 @@ export const spatreni: Spatreni[] = [
   // Divoká Orlice
   {
     id: uuid(508),
+    bird_count: null,
     zapisnik_id: ZAP.orlice,
     ptak_id: PTAK.lednacek,
     chovani: '',
@@ -296,6 +307,7 @@ export const spatreni: Spatreni[] = [
   },
   {
     id: uuid(509),
+    bird_count: null,
     zapisnik_id: ZAP.orlice,
     ptak_id: PTAK.lednacek,
     chovani: '',
@@ -304,6 +316,7 @@ export const spatreni: Spatreni[] = [
   },
   {
     id: uuid(510),
+    bird_count: null,
     zapisnik_id: ZAP.orlice,
     ptak_id: PTAK.sykora,
     chovani: '',

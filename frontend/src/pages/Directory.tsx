@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BadgeCheck, Landmark, ArrowLeft } from 'lucide-react'
 import L from 'leaflet'
@@ -27,6 +27,8 @@ function Location({ station }: { station: Station }) {
 
 export default function Directory() {
   const { id } = useParams()
+  const { state } = useLocation()
+  const fromMyStations = !!id && state?.fromMyStations === true
   const { data: user } = useMe()
   const invitations = useTeam().data?.filter(item => !item.accepted).length ?? 0
   const [query, setQuery] = useState('')
@@ -39,9 +41,12 @@ export default function Directory() {
         <ContourLines />
         <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
           <header className="flex flex-wrap items-center justify-between gap-3">
-            {id ? <Link to="/stanice-verejne" className="flex items-center gap-2"><ArrowLeft size={18} />Všechny stanice</Link>
+            {id ? <Link to={fromMyStations ? '/stanice' : '/stanice-verejne'}
+              state={fromMyStations ? { stationId: id } : undefined} className="flex items-center gap-2">
+              <ArrowLeft size={18} />{fromMyStations ? 'Moje stanice' : 'Všechny stanice'}
+            </Link>
               : <h1 className="text-3xl">Ornitologické stanice</h1>}
-            {user && <Link className="rounded-xl bg-pine px-4 py-2" to="/stanice">Moje stanice {invitations ? '· Pozvánky (' + invitations + ')' : ''}</Link>}
+            {user && !fromMyStations && <Link className="rounded-xl bg-pine px-4 py-2" to="/stanice">Moje stanice {invitations ? '· Pozvánky (' + invitations + ')' : ''}</Link>}
           </header>
           {!id && <input type="search" aria-label="Hledat stanici" placeholder="Hledat stanici…" value={query}
             onChange={event => setQuery(event.target.value)} className="w-full rounded-xl border border-line bg-cream p-3" />}
@@ -59,7 +64,7 @@ export default function Directory() {
                     {s.logo ? <PrivateImage alt="" className="size-full object-cover" path={imagePath(s, 'logo')} /> : <Landmark size={34} />}
                   </div>
                   <span className="flex items-center gap-2 text-sm text-fern"><BadgeCheck size={18} />Ověřená stanice</span>
-                  <h2 className="text-2xl"><Link to={'/stanice-verejne/' + s.id}>{s.name}</Link></h2>
+                  <h2 className="text-2xl">{id ? s.name : <Link to={'/stanice-verejne/' + s.id}>{s.name}</Link>}</h2>
                   <p className={id ? 'whitespace-pre-wrap' : 'line-clamp-3'}>{s.description}</p>
                   {id && <>
                     <p><a className="underline" href={s.website} target="_blank" rel="noreferrer">{s.website}</a> · {s.email}</p>

@@ -95,7 +95,7 @@ export default function ZapisnikPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-lg font-medium">
-                      {s.ptak.nazev_cz}
+                      {s.ptak.nazev_cz}{s.bird_count != null && ' · ' + s.bird_count + ' ks'}
                     </span>
                     <span className="mt-2 block text-sm text-muted">
                       <span className="font-medium text-fern">Poznámky:</span>{' '}
@@ -172,6 +172,7 @@ function PridatSpatreni({
   const [otevreno, setOtevreno] = useState(false)
   const [ptakId, setPtakId] = useState<UUID | ''>('')
   const [casPozorovani, setCasPozorovani] = useState(start)
+  const [count, setCount] = useState('')
   const [poznamka, setPoznamka] = useState('')
   const [chyba, setChyba] = useState('')
   const queryClient = useQueryClient()
@@ -181,6 +182,7 @@ function PridatSpatreni({
     onSuccess: (zapisnik) => {
       queryClient.setQueryData(['zapisnik', zapisnikId], zapisnik)
       setPtakId('')
+      setCount('')
       setPoznamka('')
       setOtevreno(false)
       setChyba('')
@@ -201,6 +203,7 @@ function PridatSpatreni({
     pridat.mutate({
       ptak_id: ptakId,
       cas_pozorovani: new Date(casPozorovani).toISOString(),
+      bird_count: count ? Number(count) : null,
       poznamka: poznamka.trim(),
     })
   }
@@ -234,6 +237,11 @@ function PridatSpatreni({
           className="w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm"
         />
       </div>
+      <input
+        type="number" min={1} max={2147483647} step={1} aria-label="Počet jedinců"
+        placeholder="Počet jedinců (nepovinné)" value={count} onChange={event => setCount(event.target.value)}
+        className="mt-3 w-full rounded-xl border border-line bg-white/70 px-3 py-2 text-sm"
+      />
       <input
         value={poznamka}
         onChange={(event) => setPoznamka(event.target.value)}

@@ -127,6 +127,7 @@ class Zapisnik(Base):
     cas_od: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     cas_do: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     poznamky: Mapped[str] = mapped_column(Text, server_default=text("''"))
+    research_excluded: Mapped[bool] = mapped_column(default=False)
     viditelnost: Mapped[str] = mapped_column(
         String(10), server_default=text("'soukromy'")
     )
@@ -150,6 +151,7 @@ class ZapisnikPtaky(Base):
         ForeignKey("zapisniky.id", ondelete="CASCADE")
     )
     ptak_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("ptaky.id"))
+    bird_count: Mapped[int | None] = mapped_column()
     chovani: Mapped[str] = mapped_column(
         String(100), server_default=text("''")
     )

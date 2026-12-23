@@ -1,6 +1,6 @@
-import { Crown, Globe, MessagesSquare, Settings, UserPlus, X } from 'lucide-react'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Crown, Globe, MessagesSquare, Microscope, Settings, UserPlus, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
 import { roles, useTeam, type Member, type Membership } from '../api/team'
@@ -14,6 +14,11 @@ const options = Object.entries(roles).map(([key, label]) => <option key={key} va
 
 function TeamCard({ station: s }: { station: Membership }) {
   const [open, setOpen] = useState(false)
+  const card = useRef<HTMLElement>(null)
+  const { state } = useLocation()
+  useEffect(() => {
+    if (state?.stationId === s.id) card.current?.scrollIntoView({ block: 'start' })
+  }, [state, s.id])
   const [initial] = useState({ gps_lat: s.latitude, gps_lon: s.longitude, nazev: s.name })
   const [point, setPoint] = useState<MapPoint | null>(initial)
   const path = '/team/' + s.id
@@ -37,14 +42,15 @@ function TeamCard({ station: s }: { station: Membership }) {
     },
   })
   return (
-    <article className="space-y-4 rounded-2xl border border-line bg-sand p-5">
+    <article ref={card} className="scroll-mt-4 space-y-4 rounded-2xl border border-line bg-sand p-5">
       <h2 className="text-xl">{s.name} · {s.owner ? 'Vlastník' : roles[s.role]}</h2>
       <fieldset disabled={change.isPending} className="min-w-0 space-y-4">
         {!s.accepted ? <div className="flex flex-wrap gap-2">
           <button className={button} onClick={() => change.mutate({ route: '/respond/accept' })}>Přijmout pozvánku</button>
           <button className={button} onClick={() => change.mutate({ route: '/respond/decline' })}>Odmítnout</button>
         </div> : <div className="flex flex-wrap items-center gap-3">
-          <Link className={actionStyle} to={'/stanice-verejne/' + s.id}><Globe size={17} />Veřejný profil</Link>
+          <Link className={actionStyle} to={'/stanice-verejne/' + s.id} state={{ fromMyStations: true }}><Globe size={17} />Veřejný profil</Link>
+          {s.role !== 'operator' && <Link className={actionStyle} to={'/vyzkum/' + s.id}><Microscope size={17} aria-hidden="true" />Výzkum</Link>}
           {s.role !== 'researcher' && <Link className={actionStyle} to={'/chaty?stanice=' + s.id}><MessagesSquare size={17} />Zprávy stanice</Link>}
           {s.role === 'admin' && <button className={actionStyle} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X size={17} /> : <Settings size={17} />}{open ? 'Zavřít správu' : 'Spravovat stanici'}

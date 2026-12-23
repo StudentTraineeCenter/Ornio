@@ -1,0 +1,129 @@
+import os
+import unittest
+from pathlib import Path
+from uuid import uuid4
+
+from sqlalchemy import text
+import test_stations
+from app.database import engine
+
+
+@unittest.skipUnless(os.getenv("ORNIO_TEST_POSTGRES") == "1", "requires PostgreSQL")
+class ResearchTests(unittest.TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        engine.dispose()
+
+    def setUp(self):
+        test_stations.StationTests.setUp(self)
+        self.sid = test_stations.StationTests.approved(self)
+        self.path = "/research/" + self.sid
+        conn = self.db.connection()
+        for table in ("lokality", "zapisniky", "zapisnik_ptaky"):
+            conn.exec_driver_sql("CREATE TABLE " + table + " (LIKE public." + table + " INCLUDING ALL)")
+        conn.exec_driver_sql("ALTER TABLE zapisniky DROP COLUMN IF EXISTS research_excluded")
+        conn.exec_driver_sql("ALTER TABLE zapisnik_ptaky DROP COLUMN IF EXISTS bird_count")
+        conn.exec_driver_sql("""ALTER TABLE ptaky ADD typ_ptaka_id uuid DEFAULT gen_random_uuid(),
+            ADD nazev_lat text DEFAULT 'test', ADD jak_poznat text DEFAULT '',
+            ADD rozsireni text DEFAULT '', ADD potrava text DEFAULT '',
+            ADD hnizdi_od_mesic int DEFAULT 1, ADD hnizdi_do_mesic int DEFAULT 5""")
+        conn.exec_driver_sql((Path(__file__).resolve().parents[1] / "database/research.sql").read_text())
+        self.bird = str(uuid4())
+        self.db.execute(text("INSERT INTO ptaky(id,nazev_cz) VALUES (:id,'Test bird')"), {"id": self.bird})
+        self.db.commit()
+        self.trip = dict(nazev="Private", location=dict(gps_lat=49.15, gps_lon=14.75, nazev="secret"),
+                         cas_od="2026-02-01T10:00:00Z", cas_do="2026-02-01T14:00:00Z",
+                         spatreni=[dict(ptak_id=self.bird, cas_pozorovani="2026-02-01T11:00:00Z",
+                                        bird_count=7, poznamka="private notes")])
+
+    def enable(self, historical=False):
+        result = self.client.put("/research/me", json=dict(enabled=True, station_id=self.sid,
+                                                            historical=historical))
+        self.assertEqual(result.status_code, 204, result.text)
+
+    def test_consent_and_export(self):
+        c = self.client
+        self.user = self.other
+        trip = c.post("/zapisniky", json=self.trip).json()
+        self.enable()
+        self.assertEqual(c.get("/research/me").json()["records"], [])
+        self.enable(True)
+        self.assertEqual(c.get(self.path+"/dashboard").status_code, 403)
+        self.user = self.applicant
+        dash = c.get(self.path+"/dashboard").json()
+        self.assertEqual((dash["records"], dash["individuals"], dash["points"]), (1, 7, []))
+        self.assertEqual(c.get(self.path+"/dashboard?start=2026-03-01").json()["records"], 0)
+        self.assertEqual(c.put("/research/species/"+self.bird+"?sensitive=false").status_code, 403)
+        self.user = self.admin
+        self.assertEqual(c.put("/research/species/"+self.bird+"?sensitive=false").status_code, 204)
+        self.user = self.applicant
+        self.assertEqual(c.get(self.path+"/dashboard").json()["points"], [[49.15,14.75,1]])
+        csv = c.get(self.path+"/export").text
+        self.assertIn("Test bird", csv)
+        for private in ("Private","secret","private notes",str(self.other.id)):
+            self.assertNotIn(private, csv)
+        url = "/research/me/"+trip["spatreni"][0]["id"]
+        self.assertEqual(c.delete(url).status_code, 404)
+        self.user = self.other
+        self.assertEqual(len(c.get("/research/me").json()["exports"]), 1)
+        self.assertEqual(c.delete(url).status_code, 204)
+        self.trip["spatreni"][0]["id"] = trip["spatreni"][0]["id"]
+        self.assertEqual(c.put("/zapisniky/"+trip["id"], json=self.trip).status_code, 200)
+        self.enable(True)
+        self.user = self.applicant
+        self.assertEqual(c.get(self.path+"/dashboard").json()["records"], 0)
+
+    def test_automatic_and_exclusion(self):
+        c = self.client
+        self.enable()
+        trip = c.post("/zapisniky", json=self.trip).json()
+        self.assertEqual(c.get(self.path+"/dashboard").json()["records"], 1)
+        self.trip["research_excluded"] = True
+        self.trip["spatreni"][0]["id"] = trip["spatreni"][0]["id"]
+        self.assertEqual(c.put("/zapisniky/"+trip["id"], json=self.trip).status_code, 200)
+        self.assertEqual(c.get(self.path+"/dashboard").json()["records"], 0)
+        self.assertEqual(c.post("/zapisniky",json=self.trip).status_code, 201)
+        self.assertEqual(c.get(self.path+"/dashboard").json()["records"], 0)
+
+    def test_change_station_disable_and_withdraw(self):
+        c = self.client
+        self.enable()
+        self.assertEqual(c.post("/zapisniky", json=self.trip).status_code, 201)
+        self.form["name"] = "Second"
+        second = test_stations.StationTests.approved(self)
+        self.assertEqual(c.put("/research/me", json=dict(enabled=True, station_id=second,
+                                                        historical=True)).status_code, 204)
+        self.assertEqual(c.post("/zapisniky", json=self.trip).status_code, 201)
+        self.assertEqual(c.put("/research/me", json={"enabled": False}).status_code, 204)
+        self.assertEqual(c.post("/zapisniky", json=self.trip).status_code, 201)
+        paths = [self.path+"/dashboard", "/research/"+second+"/dashboard"]
+        self.assertEqual([c.get(path).json()["records"] for path in paths], [1, 1])
+        self.assertEqual(c.put("/research/me", json=dict(enabled=False, withdraw_all=True)).status_code, 204)
+        self.assertEqual([c.get(path).json()["records"] for path in paths], [0, 0])
+
+    def test_roles_suspension_and_sensitive_trip(self):
+        c = self.client
+        self.enable()
+        second = str(uuid4())
+        self.db.execute(text("INSERT INTO ptaky(id,nazev_cz) VALUES (:id,'Protected')"), {"id": second})
+        self.db.execute(text("INSERT INTO research_species VALUES (:id,false)"), {"id": self.bird})
+        self.db.execute(text("""INSERT INTO station_staff VALUES (:sid,:uid,'operator',true)"""),
+                        {"sid": self.sid, "uid": self.other.id})
+        self.db.commit()
+        self.trip["spatreni"].append(dict(ptak_id=second, cas_pozorovani="2026-02-01T10:00:00Z"))
+        self.assertEqual(c.post("/zapisniky", json=self.trip).status_code, 201)
+        self.user = self.other
+        self.assertEqual(c.get(self.path+"/dashboard").status_code, 403)
+        self.assertEqual(c.get(self.path+"/export").status_code, 403)
+        self.db.execute(text("UPDATE station_staff SET role='researcher' WHERE user_id=:uid"),
+                        {"uid": self.other.id})
+        self.db.commit()
+        dash = c.get(self.path+"/dashboard?bird="+self.bird).json()
+        self.assertEqual((dash["records"], dash["hidden"], dash["points"]), (1, 1, []))
+        self.assertNotIn("49.15", c.get(self.path+"/export?bird="+self.bird).text)
+        self.db.execute(text("UPDATE stations SET status='suspended'"))
+        self.db.commit()
+        self.assertEqual(c.get(self.path+"/export").status_code, 404)
+        self.user = self.applicant
+        self.assertEqual(c.post("/zapisniky", json=self.trip).status_code, 201)
+        self.assertEqual(len(c.get("/research/me").json()["records"]), 2)
