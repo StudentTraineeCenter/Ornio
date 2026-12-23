@@ -23,6 +23,7 @@ function Heatmap({ points }: { points: Point[] }) {
   useEffect(() => {
     const map = L.map(box.current!).setView([49.8, 15.5], 7)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      className: 'trip-tiles',
       maxZoom: 19, attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
     }).addTo(map)
     if (points.length) {
@@ -123,8 +124,18 @@ export default function ResearchDashboard({ station }: { station: string }) {
       </div>
       <section className={panel + ' space-y-3'}>
         <h2 className="text-xl">Hustota pozorování</h2>
-        <p className="text-sm">Mapa ukazuje četnost záznamů, nikoli velikost populace. Skrytá nebo chybějící poloha: {data.hidden}.</p>
-        <Heatmap points={data.points} />
+        <p className="text-sm">Mapa ukazuje četnost záznamů, nikoli velikost populace. U citlivých druhů je poloha zaokrouhlena na 0,1°. Skrytá nebo chybějící poloha: {data.hidden}.</p>
+        {data.points.length === 0 && (
+          <div role="status" className="rounded-xl border border-line bg-cream p-4">
+            <strong>{data.records ? 'Pro mapu nejsou dostupné žádné polohy.' : 'Výběru neodpovídají žádná pozorování.'}</strong>
+            <p className="mt-1 text-sm text-muted">
+              {data.records
+                ? 'Dosud nezařazený druh skryje polohu celého výletu. Zařazení druhů spravuje administrátor v sekci Ochrana citlivých druhů. Záznamy bez souřadnic se také nezobrazují.'
+                : 'Zkontrolujte filtr druhu a období nebo zda stanice obdržela příspěvky.'}
+            </p>
+          </div>
+        )}
+        {data.points.length > 0 && <Heatmap points={data.points} />}
         <div className="flex items-center gap-3 text-xs">Méně záznamů<span className="h-2 w-32 rounded-full bg-[linear-gradient(to_right,#2458bc,#42b9eb_40%,#ffce47_70%,#c63827)]" />Více záznamů</div>
         <p className="text-sm">Součet nahlášených jedinců: {data.counted ? data.individuals : '—'} · Počet uveden u {data.counted} z {data.records} pozorování.</p>
       </section>

@@ -33,6 +33,10 @@
   color-scheme: dark;
 }
 
+:root.dark .trip-tiles img.leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) saturate(.55) brightness(.85);
+}
+
 html,
 body,
 #root {

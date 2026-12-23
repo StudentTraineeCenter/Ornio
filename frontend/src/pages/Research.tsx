@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LocateFixed, ShieldCheck } from 'lucide-react'
+import { LocateFixed } from 'lucide-react'
 import { api } from '../api/client'
 import type { Station } from '../api/team'
 import TopBar from '../layout/TopBar'
@@ -13,7 +13,6 @@ type Settings = {
   records: { sighting_id: string; observed: string; name: string; nazev_cz: string; withdrawn_at: string | null }[]
   exports: { exported_at: string; name: string; records: number }[]
 }
-type Species = { id: string; nazev_cz: string; sensitive: boolean }
 const button = 'rounded-xl border border-line px-4 py-2 text-sm font-semibold disabled:opacity-50'
 const panel = 'space-y-4 rounded-2xl border border-line bg-sand p-5 md:p-6'
 const date = (value: string) => new Date(value).toLocaleString('cs')
@@ -73,7 +72,7 @@ function Sharing() {
           <input type="checkbox" className="size-5" checked={sharing} onChange={e => setEnabled(e.target.checked)} />
           Sdílet nová pozorování s vybranou stanicí
         </label>
-        <p className="text-sm">I ze soukromých výletů sdílíte druh, čas, počet jedinců a souřadnice výletu. U chráněných druhů se poloha skryje. Jméno, poznámky ani fotky neposíláme. Výlet můžete z výzkumu vyloučit v deníku.</p>
+        <p className="text-sm">I ze soukromých výletů sdílíte druh, čas, počet jedinců a souřadnice výletu. Citlivý druh omezí polohu celého výletu na přibližnou, nezařazený druh ji skryje. Jméno, poznámky ani fotky neposíláme. Výlet můžete z výzkumu vyloučit v deníku.</p>
         <p className="text-sm text-muted">Příspěvky zachycují stav při odeslání. Změna stanice ani vypnutí sdílení nepřesune ani neodvolá starší příspěvky. Odvolání nevymaže již stažené exporty.</p>
         {sharing ? <>
           <select aria-label="Stanice" className="w-full rounded-xl border border-line bg-cream p-3" value={selected} onChange={e => setSelection(e.target.value)}>
@@ -111,26 +110,6 @@ function Sharing() {
   )
 }
 
-function Protection() {
-  const qc = useQueryClient()
-  const birds = useQuery({ queryKey: ['research', 'protection'], queryFn: () => api<Species[]>('/research/species'), retry: false })
-  const update = useMutation({
-    mutationFn: (b: Species) => api('/research/species/' + b.id + '?sensitive=' + !b.sensitive, { method: 'PUT' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['research'] }),
-  })
-  return <section className={panel}>
-    <Link to="/administrace">← Administrace</Link>
-    <h1 className="flex items-center gap-2 text-2xl"><ShieldCheck />Ochrana citlivých druhů</h1>
-    <p>Zaškrtnuté druhy skryjí polohu celého výletu v mapách i exportech všech stanic. Nové druhy jsou automaticky chráněné.</p>
-    {(birds.error || update.error) && <p role="alert">{birds.error?.message ?? update.error?.message}</p>}
-    {birds.data?.map(b => <label key={b.id} className="flex items-center gap-3 border-t border-line pt-3">
-      <input type="checkbox" checked={b.sensitive} disabled={update.isPending} onChange={() => {
-        if (!b.sensitive || window.confirm('Povolit sdílení souřadnic pro druh ' + b.nazev_cz + '?')) update.mutate(b)
-      }} />{b.nazev_cz}
-    </label>)}
-  </section>
-}
-
 export default function Research() {
   const { station } = useParams()
   return <div className={`flex min-h-dvh flex-col bg-cream text-night ${station ? 'ornio-admin' : ''}`}>
@@ -138,7 +117,7 @@ export default function Research() {
     <main className="ornio-terrain relative isolate flex-1">
       <ContourLines />
       <div className="mx-auto max-w-6xl p-4 md:p-8">
-        {!station ? <Sharing /> : station === 'ochrana' ? <Protection /> : <ResearchDashboard key={station} station={station} />}
+        {!station ? <Sharing /> : <ResearchDashboard key={station} station={station} />}
       </div>
     </main>
   </div>
