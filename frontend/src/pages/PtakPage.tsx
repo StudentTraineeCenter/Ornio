@@ -7,6 +7,13 @@ import { Link, useParams } from 'react-router-dom'
 import { getPtak } from '../api'
 import type { UUID } from '../types'
 
+const statusLabels = {
+  Ex: 'Vymizelý jako hnízdící druh déle než 30 let',
+  H: 'Pravidelně hnízdící', NH: 'Nepravidelně hnízdící', VH: 'Výjimečně hnízdící',
+  T: 'Pravidelně protahující', NT: 'Nepravidelně protahující',
+  Z: 'Pravidelně zimující', NZ: 'Nepravidelně zimující', I: 'Druh introdukovaný v Evropě',
+}
+
 const mesice = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro']
 
 export default function PtakPage() {
@@ -24,9 +31,9 @@ export default function PtakPage() {
     return <p className="p-6 text-red-700">Druh se nepodařilo načíst.</p>
 
   const hnizdi = (m: number) =>
-    data.hnizdi_od_mesic <= data.hnizdi_do_mesic
-      ? m >= data.hnizdi_od_mesic && m <= data.hnizdi_do_mesic
-      : m >= data.hnizdi_od_mesic || m <= data.hnizdi_do_mesic
+    data.hnizdi_od <= data.hnizdi_do
+      ? m >= data.hnizdi_od && m <= data.hnizdi_do
+      : m >= data.hnizdi_od || m <= data.hnizdi_do
 
   return (
     <article className="mx-auto max-w-5xl p-4 md:p-8">
@@ -42,15 +49,25 @@ export default function PtakPage() {
         <span className="text-xs font-semibold tracking-widest uppercase">{data.typ_ptaka.nazev}</span>
         <h2 className="mt-3 text-3xl md:text-4xl lg:text-5xl">{data.nazev_cz}</h2>
         <p className="mt-1 text-lg italic">{data.nazev_lat}</p>
+        {data.nazev_sk && <p className="mt-1" lang="sk">{data.nazev_sk}</p>}
       </SpeciesPhoto>
       {user?.profile_complete && <Link className="mt-4 inline-block rounded-xl bg-pine px-4 py-2 text-sm"
         to={'/chaty?druh=' + data.id}>Sdílet v chatu</Link>}
 
       <div className="mt-6 space-y-6 border-t border-line pt-6">
-        <Blok nadpis="Jak ho poznat" text={data.jak_poznat} />
-        <Blok nadpis="Rozšíření" text={data.rozsireni} />
+        <Blok nadpis="Poznávání v přírodě" text={data.poznavani_v_prirode} />
+        <Blok nadpis="Rozšíření a biotop" text={data.rozsireni_a_biotop} />
+        {data.biologie && <Blok nadpis="Biologie" text={data.biologie} />}
         <Blok nadpis="Potrava" text={data.potrava} />
 
+        {data.status.length > 0 && <section>
+          <h3 className="mb-2 text-lg font-semibold">Status</h3>
+          <ul className="flex flex-wrap gap-2">
+            {data.status.map(code => <li key={code} className="rounded-lg bg-sand px-3 py-2 text-sm">
+              <strong>{code}</strong> · {statusLabels[code]}
+            </li>)}
+          </ul>
+        </section>}
         <section>
           <h3 className="mb-3 font-sans text-lg font-semibold text-night">
             Doba hnízdění

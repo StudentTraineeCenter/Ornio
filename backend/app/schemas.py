@@ -19,11 +19,14 @@ class PtakyOut(BaseModel):
     typ_ptaka_id: uuid.UUID
     nazev_cz: str
     nazev_lat: str
-    jak_poznat: str
-    rozsireni: str
+    nazev_sk: str | None
+    biologie: str
+    status: list[Literal["Ex", "H", "NH", "VH", "T", "NT", "Z", "NZ", "I"]]
+    poznavani_v_prirode: str
+    rozsireni_a_biotop: str
     potrava: str
-    hnizdi_od_mesic: int
-    hnizdi_do_mesic: int
+    hnizdi_od: int
+    hnizdi_do: int
 
 
 class PtakyDetailOut(PtakyOut):

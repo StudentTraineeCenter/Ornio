@@ -19,6 +19,7 @@ def seznam_ptaku(q: str = "", db: Session = Depends(get_db)):
         dotaz = dotaz.where(
             or_(
                 Ptaky.nazev_cz.ilike(f"%{q}%"),
+                Ptaky.nazev_sk.ilike(f"%{q}%"),
                 Ptaky.nazev_lat.ilike(f"%{q}%"),
             )
         )
@@ -30,21 +31,18 @@ def hnizdici(mesic: int | None = None, db: Session = Depends(get_db)):
         mesic = datetime.date.today().month
 
     v_jednom_roce = and_(
-        Ptaky.hnizdi_od_mesic <= Ptaky.hnizdi_do_mesic,
-        Ptaky.hnizdi_od_mesic <= mesic,
-        mesic <= Ptaky.hnizdi_do_mesic,
+        Ptaky.hnizdi_od <= Ptaky.hnizdi_do,
+        Ptaky.hnizdi_od <= mesic,
+        mesic <= Ptaky.hnizdi_do,
     )
 
     pres_prelom_roku = and_(
-        Ptaky.hnizdi_od_mesic > Ptaky.hnizdi_do_mesic,
+        Ptaky.hnizdi_od > Ptaky.hnizdi_do,
         or_(
-            mesic >= Ptaky.hnizdi_od_mesic,
-            mesic <= Ptaky.hnizdi_do_mesic,
+            mesic >= Ptaky.hnizdi_od,
+            mesic <= Ptaky.hnizdi_do,
         ),
     )
-
-    dotaz = select(Ptaky).where(or_(v_jednom_roce, pres_prelom_roku))
-    return db.scalars(dotaz.order_by(Ptaky.nazev_cz)).all()
 
     dotaz = select(Ptaky).where(or_(v_jednom_roce, pres_prelom_roku))
     return db.scalars(dotaz.order_by(Ptaky.nazev_cz)).all()

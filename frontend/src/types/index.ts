@@ -14,11 +14,14 @@ export interface Ptaka {
   typ_ptaka_id: UUID
   nazev_cz: string
   nazev_lat: string
-  jak_poznat: string
-  rozsireni: string
+  nazev_sk: string | null
+  biologie: string
+  status: ('Ex' | 'H' | 'NH' | 'VH' | 'T' | 'NT' | 'Z' | 'NZ' | 'I')[]
+  poznavani_v_prirode: string
+  rozsireni_a_biotop: string
   potrava: string
-  hnizdi_od_mesic: number
-  hnizdi_do_mesic: number
+  hnizdi_od: number
+  hnizdi_do: number
 }
 
 export interface Lokalita {
