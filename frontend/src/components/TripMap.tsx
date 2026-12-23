@@ -26,11 +26,12 @@ export default function TripMap({ initial, onChange }: {
     map.current = m
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      className: 'trip-tiles',
       attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
     }).addTo(m)
     const pin = L.marker([0, 0], {
       draggable: true,
-      icon: L.divIcon({ className: 'rounded-full border-4 border-white bg-[#12634e] shadow-lg', iconSize: [24, 24] }),
+      icon: L.divIcon({ className: 'rounded-full border-4 border-white bg-[var(--station-pin,#12634e)] shadow-lg', iconSize: [24, 24] }),
     })
     marker.current = pin
     if (initial) {

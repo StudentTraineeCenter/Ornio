@@ -41,11 +41,20 @@ class UserCreate(BaseModel):
     password: str = Field(min_length=8)
 
 
-class UserOut(BaseModel):
+class PublicProfile(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     username: str
+    avatar_url: str | None
+    bio: str | None
+
+
+class UserOut(PublicProfile):
+    show_online: bool = False
+    first_name: str | None
+    last_name: str | None
+    profile_complete: bool
     email: str
     created_at: datetime
 
@@ -66,6 +75,7 @@ class LokalitaOut(BaseModel):
 
 
 class ZapisnikOut(BaseModel):
+    research_excluded: bool
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -82,6 +92,7 @@ class ZapisnikSeznamOut(ZapisnikOut):
     lokalita: LokalitaOut
 
 class SpatreniOut(BaseModel):
+    bird_count: int | None
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -96,6 +107,8 @@ class ZapisnikDetailOut(ZapisnikSeznamOut):
     spatreni: list[SpatreniOut]
 
 class SpatreniCreate(BaseModel):
+    id: uuid.UUID | None = None
+    bird_count: int | None = Field(None, gt=0, le=2147483647, strict=True)
     ptak_id: uuid.UUID
     chovani: str = ""
     cas_pozorovani: datetime
@@ -109,6 +122,7 @@ class MapPoint(BaseModel):
 
 
 class ZapisnikCreate(BaseModel):
+    research_excluded: bool = False
     nazev: str = Field(min_length=1, max_length=200)
     lokalita_id: uuid.UUID | None = None
     location: MapPoint | None = None

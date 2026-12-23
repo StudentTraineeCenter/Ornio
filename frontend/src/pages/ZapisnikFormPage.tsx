@@ -16,10 +16,14 @@ import type {
 } from '../types'
 
 import TripMap from '../components/TripMap'
+import { api } from '../api/client'
 import { localTime } from '../lib/format'
 import type { MapPoint } from '../types'
 
 interface Radek {
+  id?: UUID
+  chovani?: string
+  count: string
   key: string
   ptakText: string
   ptak_id: UUID | ''
@@ -34,6 +38,7 @@ interface FormState {
   od: string
   dokdy: string
   poznamky: string
+  excluded: boolean
   viditelnost: Viditelnost
   radky: Radek[]
 }
@@ -43,6 +48,7 @@ const novyRadek = (cas: string): Radek => ({
   ptakText: '',
   ptak_id: '',
   cas,
+  count: '',
   poznamka: '',
 })
 
@@ -52,6 +58,7 @@ const prazdny = (): FormState => ({
   od: localTime(new Date().toISOString()).slice(0, 10) + 'T08:00',
   dokdy: localTime(new Date().toISOString()).slice(0, 10) + 'T10:00',
   poznamky: '',
+  excluded: false,
   viditelnost: 'soukromy',
   radky: [],
 })
@@ -65,8 +72,12 @@ const zDetailu = (z: ZapisnikDetail): FormState => ({
   od: localTime(z.cas_od),
   dokdy: localTime(z.cas_do),
   poznamky: z.poznamky,
+  excluded: z.research_excluded,
   viditelnost: z.viditelnost,
   radky: z.spatreni.map((s) => ({
+    id: s.id,
+    chovani: s.chovani,
+    count: s.bird_count?.toString() ?? '',
     key: s.id,
     ptakText: s.ptak.nazev_cz,
     ptak_id: s.ptak_id,
@@ -105,6 +116,11 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
   const [chyba, setChyba] = useState('')
   const navigate = useNavigate()
   const qc = useQueryClient()
+  const { data: sharingEnabled } = useQuery({
+    queryKey: ['research', 'me'],
+    queryFn: () => api<{ preference: { enabled: boolean } | null }>('/research/me'),
+    select: data => data.preference?.enabled === true,
+  })
 
   const [initialPoint] = useState(initial.location)
   const { data: ptaky } = useQuery({
@@ -164,8 +180,12 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
       cas_od: new Date(f.od).toISOString(),
       cas_do: new Date(f.dokdy).toISOString(),
       poznamky: f.poznamky,
+      research_excluded: f.excluded,
       viditelnost: f.viditelnost,
       spatreni: f.radky.map((r) => ({
+        id: r.id,
+        chovani: r.chovani,
+        bird_count: r.count ? Number(r.count) : null,
         ptak_id: r.ptak_id as UUID,
         cas_pozorovani: new Date(r.cas).toISOString(),
         poznamka: r.poznamka,
@@ -236,8 +256,20 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
             <option value="pratele">Pro přátele</option>
             <option value="verejny">Veřejný</option>
           </select>
+          {f.viditelnost !== 'soukromy' && (
+            <span className="mt-1 block text-sm text-muted">
+              {f.viditelnost === 'pratele' ? 'Přátelé' : 'Všichni přihlášení uživatelé'} na mapě uvidí
+              název, autora, termín, polohu a druhy ptáků. Poznámky zůstanou soukromé.
+            </span>
+          )}
         </Popisek>
 
+        {sharingEnabled && (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={f.excluded} onChange={event => nastav('excluded', event.target.checked)} />
+            Vyloučit výlet z výzkumu a odvolat jeho dosavadní příspěvky
+          </label>
+        )}
         <Popisek text="Poznámky">
           <textarea
             rows={4}
@@ -293,6 +325,11 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
                   </div>
                   <input
                     className={`${pole} mt-3`}
+                    type="number" min={1} max={2147483647} step={1} aria-label="Počet jedinců"
+                    placeholder="Počet jedinců (nepovinné)" value={r.count}
+                    onChange={event => zmenRadek(r.key, { count: event.target.value })}
+                  />
+                  <input className={pole + ' mt-3'}
                     value={r.poznamka}
                     onChange={(e) =>
                       zmenRadek(r.key, { poznamka: e.target.value })

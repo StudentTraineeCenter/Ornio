@@ -16,6 +16,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const [chyba, setChyba] = useState('')
   const navigate = useNavigate()
   const qc = useQueryClient()
@@ -26,7 +27,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       await login(username, password)
     },
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['me'] })
+      qc.clear()
       navigate('/denik', { replace: true })
     },
     onError: (e) => {
@@ -41,6 +42,10 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
+    if (jeRegistrace && password !== confirmation) {
+      setChyba('Hesla se neshodují.')
+      return
+    }
     setChyba('')
     odeslat.mutate()
   }
@@ -58,6 +63,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </span>
           <h1 className="text-2xl font-semibold text-night">Ornio</h1>
         </Link>
+        {jeRegistrace && <p className="text-sm text-muted">Krok 1 ze 2 · Účet</p>}
         <h2 className="ornio-logo text-lg font-medium">
           {jeRegistrace ? 'Vytvořit účet' : 'Přihlášení'}
         </h2>
@@ -86,9 +92,23 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoComplete={jeRegistrace ? 'new-password' : 'current-password'}
+          minLength={jeRegistrace ? 8 : undefined}
+          required
         />
+        {jeRegistrace && (
+          <input
+            type="password"
+            className={pole}
+            placeholder="Potvrzení hesla"
+            aria-label="Potvrzení hesla"
+            value={confirmation}
+            onChange={(e) => setConfirmation(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        )}
 
-        {chyba && <p className="text-sm text-red-700">{chyba}</p>}
+        {chyba && <p role="alert" className="text-sm text-red-700">{chyba}</p>}
 
         <button
           type="submit"

@@ -1,3 +1,4 @@
+import { useMe } from '../auth/useMe'
 import { photos } from '../lib/birdPhotos'
 import { useState, type ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
@@ -9,6 +10,7 @@ import type { UUID } from '../types'
 const mesice = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro']
 
 export default function PtakPage() {
+  const { data: user } = useMe()
   const { ptakId } = useParams()
 
   const { data, isLoading, isError } = useQuery({
@@ -41,6 +43,8 @@ export default function PtakPage() {
         <h2 className="mt-3 text-3xl md:text-4xl lg:text-5xl">{data.nazev_cz}</h2>
         <p className="mt-1 text-lg italic">{data.nazev_lat}</p>
       </SpeciesPhoto>
+      {user?.profile_complete && <Link className="mt-4 inline-block rounded-xl bg-pine px-4 py-2 text-sm"
+        to={'/chaty?druh=' + data.id}>Sdílet v chatu</Link>}
 
       <div className="mt-6 space-y-6 border-t border-line pt-6">
         <Blok nadpis="Jak ho poznat" text={data.jak_poznat} />

@@ -31,6 +31,7 @@ export interface Lokalita {
 }
 
 export interface Zapisnik {
+  research_excluded: boolean
   id: UUID
   user_id: UUID
   lokalita_id: UUID
@@ -42,6 +43,7 @@ export interface Zapisnik {
 }
 
 export interface Spatreni {
+  bird_count: number | null
   id: UUID
   zapisnik_id: UUID
   ptak_id: UUID
@@ -71,6 +73,9 @@ export interface PtakaDetail extends Ptaka {
 // Data odesilana z formulare
 
 export interface SpatreniInput{
+  bird_count?: number | null
+  id?: UUID
+  chovani?: string
   ptak_id: UUID
   cas_pozorovani: string
   poznamka: string
@@ -79,6 +84,7 @@ export interface SpatreniInput{
 export type MapPoint = { gps_lat: number; gps_lon: number; nazev: string }
 
 export interface ZapisnikInput{
+  research_excluded: boolean
   nazev: string
   lokalita_id?: UUID
   location?: MapPoint
@@ -90,6 +96,12 @@ export interface ZapisnikInput{
 }
 
 export interface Uzivatel {
+  first_name: string | null
+  last_name: string | null
+  bio: string | null
+  avatar_url: string | null
+  show_online: boolean
+  profile_complete: boolean
   id: UUID
   username: string
   email: string

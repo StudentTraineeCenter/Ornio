@@ -1,13 +1,15 @@
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation, useMatch } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 
 export default function AppLayout() {
-  const { pathname } = useLocation()
-  const jeDetail = pathname !== '/denik' && pathname !== '/encyklopedie' && pathname !== '/'
+  const { pathname, search } = useLocation()
+  const staffRoom = useMatch('/chaty/stanice/:sid/:customer')
+  const stationInbox = staffRoom || (pathname === '/chaty' && new URLSearchParams(search).has('stanice'))
+  const jeDetail = pathname !== '/chaty' && pathname !== '/denik' && pathname !== '/encyklopedie' && pathname !== '/'
 
   return (
-    <div className="flex h-screen flex-col bg-cream text-night">
+    <div className={`flex h-screen flex-col bg-cream text-night ${stationInbox ? 'ornio-admin' : ''}`}>
       <TopBar />
       <div className="flex min-h-0 flex-1">
         <aside

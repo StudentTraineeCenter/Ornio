@@ -88,6 +88,7 @@ def vytvor_zapisnik(
         cas_od=data.cas_od,
         cas_do=data.cas_do,
         poznamky=data.poznamky,
+        research_excluded=data.research_excluded,
         viditelnost=data.viditelnost,
     )
 
@@ -99,6 +100,7 @@ def vytvor_zapisnik(
                 ptak_id=s.ptak_id,
                 chovani=s.chovani,
                 cas_pozorovani=s.cas_pozorovani,
+                bird_count=s.bird_count,
                 poznamka=s.poznamka,
             )
         )
@@ -146,16 +148,21 @@ def uprav_zapisnik(
     zapisnik.cas_do = data.cas_do
     zapisnik.poznamky = data.poznamky
     zapisnik.viditelnost = data.viditelnost
-    zapisnik.spatreni.clear()
-    zapisnik.spatreni.extend(
-        ZapisnikPtaky(
-            ptak_id=spatreni.ptak_id,
-            chovani=spatreni.chovani,
-            cas_pozorovani=spatreni.cas_pozorovani,
-            poznamka=spatreni.poznamka,
-        )
-        for spatreni in data.spatreni
-    )
+    if "research_excluded" in data.model_fields_set:
+        zapisnik.research_excluded = data.research_excluded
+    existing = {row.id: row for row in zapisnik.spatreni}
+    updated = []
+    for item in data.spatreni:
+        row = existing.pop(item.id, None) if item.id else ZapisnikPtaky()
+        if row is None:
+            raise HTTPException(422, "Neplatné nebo duplicitní spatření.")
+        row.ptak_id = item.ptak_id
+        row.cas_pozorovani = item.cas_pozorovani
+        row.chovani = item.chovani
+        row.poznamka = item.poznamka
+        row.bird_count = item.bird_count
+        updated.append(row)
+    zapisnik.spatreni = updated
     remove_unused_point(db, previous_location_id, aktualni_user.id)
     db.commit()
     db.refresh(zapisnik)
@@ -183,6 +190,7 @@ def pridej_spatreni(
             ptak_id=data.ptak_id,
             chovani=data.chovani,
             cas_pozorovani=data.cas_pozorovani,
+            bird_count=data.bird_count,
             poznamka=data.poznamka,
         )
     )
