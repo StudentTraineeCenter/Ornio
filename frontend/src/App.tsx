@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Navigate, BrowserRouter, Route, Routes } from 'react-router-dom'
 import RequireAuth from './auth/requirementArch'
 import AppLayout from './layout/AppLayout'
 import AuthPage from './pages/AuthPage'
@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage'
 import PtakPage from './pages/PtakPage'
 
 const Research = lazy(() => import('./pages/Research'))
+const MapPage = lazy(() => import('./pages/MapPage'))
 const Directory = lazy(() => import('./pages/Directory'))
 const StationChat = lazy(() => import('./pages/StationChat'))
 const StationsPage = lazy(() => import('./pages/StationsPage'))
@@ -29,7 +30,10 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="stanice-verejne/:id?" element={<Directory />} />
             <Route path="vyzkum/:station?" element={<Research />} />
+            <Route path="mapa" element={<MapPage />} />
             <Route path="stanice" element={<StationsPage />} />
+            <Route path="vyzkum/ochrana" element={<Navigate to="/administrace/ochrana" replace />} />
+            <Route path="administrace/ochrana" element={<StationsPage admin protection />} />
             <Route path="administrace" element={<StationsPage admin />} />
           </Route>
           <Route element={<AppLayout />}>

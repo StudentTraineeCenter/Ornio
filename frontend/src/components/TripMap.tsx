@@ -26,6 +26,7 @@ export default function TripMap({ initial, onChange }: {
     map.current = m
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      className: 'trip-tiles',
       attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
     }).addTo(m)
     const pin = L.marker([0, 0], {

@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import date
 from io import StringIO
 from uuid import UUID
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
@@ -77,8 +78,32 @@ def withdraw(sighting: UUID, user: Users = Depends(get_current_user), db: Sessio
 
 @router.get("/species")
 def species(admin: Users = Depends(require_admin), db: Session = Depends(get_db)):
-    return rows(db, """SELECT p.id,p.nazev_cz,coalesce(r.sensitive,true) AS sensitive
-        FROM ptaky p LEFT JOIN research_species r ON p.id=r.bird_id ORDER BY p.nazev_cz""")
+    return rows(db, """SELECT p.id,p.nazev_cz,p.nazev_lat,t.nazev AS category,r.sensitive
+        FROM ptaky p JOIN typy_ptaku t ON t.id=p.typ_ptaka_id
+        LEFT JOIN research_species r ON p.id=r.bird_id ORDER BY t.nazev,p.nazev_cz""")
+
+
+class Classification(BaseModel):
+    ids: set[UUID]
+    level: Literal["unknown", "sensitive", "common"]
+
+
+@router.put("/species", status_code=204)
+def classify_species(change: Classification, admin: Users = Depends(require_admin),
+                     db: Session = Depends(get_db)):
+    ids = list(change.ids)
+    found = db.scalars(text("SELECT id FROM ptaky WHERE id = ANY(:ids) FOR UPDATE"),
+                       {"ids": ids}).all()
+    if not ids or len(found) != len(ids):
+        raise HTTPException(422, "Neplatný výběr druhů.")
+    if change.level == "unknown":
+        db.execute(text("DELETE FROM research_species WHERE bird_id = ANY(:ids)"), {"ids": ids})
+    else:
+        db.execute(text("""INSERT INTO research_species(bird_id,sensitive)
+            SELECT id,:value FROM ptaky WHERE id = ANY(:ids)
+            ON CONFLICT(bird_id) DO UPDATE SET sensitive=excluded.sensitive"""),
+            {"ids": ids, "value": change.level == "sensitive"})
+    db.commit()
 
 
 @router.put("/species/{bird}", status_code=204)
@@ -92,6 +117,13 @@ def sensitivity(bird: UUID, sensitive: bool, admin: Users = Depends(require_admi
     db.commit()
 
 
+@router.delete("/species/{bird}", status_code=204)
+def reset_sensitivity(bird: UUID, admin: Users = Depends(require_admin),
+                      db: Session = Depends(get_db)):
+    db.execute(text("DELETE FROM research_species WHERE bird_id=:bird"), {"bird": bird})
+    db.commit()
+
+
 def dataset(sid: UUID, bird: UUID | None = None, start: date | None = None, end: date | None = None,
             user: Users = Depends(get_current_user), db: Session = Depends(get_db)):
     station = active(db, sid, user.id, ("admin", "researcher"))
@@ -99,16 +131,23 @@ def dataset(sid: UUID, bird: UUID | None = None, start: date | None = None, end:
         raise HTTPException(422, "Neplatné období.")
     # Mask the whole trip, including its non-sensitive sightings.
     sql = """WITH protected AS (
-        SELECT DISTINCT o.zapisnik_id FROM zapisnik_ptaky o
+        SELECT o.zapisnik_id,
+            bool_or(r.sensitive IS NULL OR (c.bird_id IS NOT NULL AND old.sensitive IS NULL)) AS hidden,
+            bool_or(r.sensitive OR old.sensitive) AS approximate
+        FROM zapisnik_ptaky o
         LEFT JOIN research_contributions c ON c.sighting_id=o.id
         LEFT JOIN research_species r ON r.bird_id=o.ptak_id
         LEFT JOIN research_species old ON old.bird_id=c.bird_id
-        WHERE coalesce(r.sensitive,true) OR (c.bird_id IS NOT NULL AND coalesce(old.sensitive,true))
+        GROUP BY o.zapisnik_id
     )
     SELECT z.user_id,z.id AS trip,p.nazev_cz,c.individuals,
            c.observed AT TIME ZONE 'Europe/Prague' AS local_time,c.observed,
-           CASE WHEN h.zapisnik_id IS NULL THEN c.latitude END AS lat,
-           CASE WHEN h.zapisnik_id IS NULL THEN c.longitude END AS lon
+           CASE WHEN h.hidden THEN NULL
+                WHEN h.approximate THEN round(c.latitude::numeric,1)::double precision
+                ELSE c.latitude END AS lat,
+           CASE WHEN h.hidden THEN NULL
+                WHEN h.approximate THEN round(c.longitude::numeric,1)::double precision
+                ELSE c.longitude END AS lon
     FROM research_contributions c JOIN zapisnik_ptaky o ON o.id=c.sighting_id
     JOIN zapisniky z ON z.id=o.zapisnik_id JOIN ptaky p ON p.id=c.bird_id
     LEFT JOIN protected h ON h.zapisnik_id=z.id

@@ -28,6 +28,7 @@ class ResearchTests(unittest.TestCase):
             ADD rozsireni text DEFAULT '', ADD potrava text DEFAULT '',
             ADD hnizdi_od_mesic int DEFAULT 1, ADD hnizdi_do_mesic int DEFAULT 5""")
         conn.exec_driver_sql((Path(__file__).resolve().parents[1] / "database/research.sql").read_text())
+        conn.exec_driver_sql("CREATE TABLE typy_ptaku (id uuid PRIMARY KEY, nazev text)")
         self.bird = str(uuid4())
         self.db.execute(text("INSERT INTO ptaky(id,nazev_cz) VALUES (:id,'Test bird')"), {"id": self.bird})
         self.db.commit()
@@ -121,9 +122,37 @@ class ResearchTests(unittest.TestCase):
         dash = c.get(self.path+"/dashboard?bird="+self.bird).json()
         self.assertEqual((dash["records"], dash["hidden"], dash["points"]), (1, 1, []))
         self.assertNotIn("49.15", c.get(self.path+"/export?bird="+self.bird).text)
+        self.user = self.admin
+        path = "/research/species/" + second
+        self.assertEqual(c.put(path+"?sensitive=true").status_code, 204)
+        self.user = self.other
+        self.assertEqual(c.get(self.path+"/dashboard?bird="+self.bird).json()["points"], [[49.2, 14.8, 1]])
+        self.assertNotIn("49.15", c.get(self.path+"/export").text)
+        self.user = self.admin
+        self.assertEqual(c.delete(path).status_code, 204)
+        self.user = self.other
+        self.assertEqual(c.get(self.path+"/dashboard").json()["points"], [])
         self.db.execute(text("UPDATE stations SET status='suspended'"))
         self.db.commit()
         self.assertEqual(c.get(self.path+"/export").status_code, 404)
         self.user = self.applicant
         self.assertEqual(c.post("/zapisniky", json=self.trip).status_code, 201)
         self.assertEqual(len(c.get("/research/me").json()["records"]), 2)
+
+    def test_group_classification(self):
+        second = str(uuid4())
+        self.db.execute(text("INSERT INTO ptaky(id,nazev_cz) VALUES (:id,'Second')"), {"id": second})
+        self.db.execute(text("INSERT INTO typy_ptaku SELECT DISTINCT typ_ptaka_id,'Group' FROM ptaky"))
+        self.db.commit()
+        path = "/research/species"
+        payload = {"ids": [self.bird, second], "level": "common"}
+        self.assertEqual(self.client.put(path, json=payload).status_code, 403)
+        self.user = self.admin
+        for level, flag in [("common", False), ("sensitive", True), ("unknown", None)]:
+            payload["level"] = level
+            self.assertEqual(self.client.put(path, json=payload).status_code, 204)
+            birds = self.client.get(path).json()
+            self.assertEqual([(b["category"], b["sensitive"]) for b in birds], [("Group", flag)] * 2)
+        payload.update(ids=[self.bird, str(uuid4())], level="common")
+        self.assertEqual(self.client.put(path, json=payload).status_code, 422)
+        self.assertIsNone(self.client.get(path).json()[0]["sensitive"])

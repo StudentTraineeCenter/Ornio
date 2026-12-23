@@ -3,7 +3,7 @@ import { useInbox, useLiveChat } from '../api/chat'
 import { useStationInbox, useTeam } from '../api/team'
 import { Users, MessagesSquare, Landmark, UserRoundPen, ShieldCheck, LogOut, ChevronRight } from 'lucide-react'
 import ProfilePicture from '../components/ProfilePicture'
-import { BookOpen, Feather, Library, Menu, Moon, Sun, X } from 'lucide-react'
+import { BookOpen, Feather, Library, Map, Menu, Moon, Sun, X } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, clearToken } from '../api/client'
 import { useMe } from '../auth/useMe'
@@ -50,6 +50,11 @@ export default function TopBar() {
   const directoryLink = <NavLink to="/stanice-verejne" className={({ isActive }) => prepinac({ isActive: isActive || !!myStations })} onClick={() => setOtevreno(false)}>
     <Landmark size={16} /> Stanice {invites > 0 && <span>({invites})</span>}
   </NavLink>
+  const mapLink = (
+    <NavLink to="/mapa" className={prepinac} onClick={() => setOtevreno(false)}>
+      <Map size={16} /> Mapa
+    </NavLink>
+  )
   const chatLink = (
     <NavLink to="/chaty" className={prepinac} onClick={() => setOtevreno(false)}>
       <MessagesSquare size={16} /> Chaty
@@ -91,7 +96,7 @@ export default function TopBar() {
             <BookOpen size={16} />
             Deník
           </NavLink>
-          {friendsLink}{chatLink}{directoryLink}
+          {mapLink}{friendsLink}{chatLink}{directoryLink}
         </nav>
 
         <div className="flex items-center gap-1">
@@ -200,7 +205,7 @@ export default function TopBar() {
               <BookOpen size={16} />
               Deník
             </NavLink>
-            {friendsLink}{chatLink}{directoryLink}
+            {mapLink}{friendsLink}{chatLink}{directoryLink}
           </div>
         </nav>
       )}

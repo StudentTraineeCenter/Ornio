@@ -256,6 +256,12 @@ function ZapisnikForm({ id, initial }: { id?: UUID; initial: FormState }) {
             <option value="pratele">Pro přátele</option>
             <option value="verejny">Veřejný</option>
           </select>
+          {f.viditelnost !== 'soukromy' && (
+            <span className="mt-1 block text-sm text-muted">
+              {f.viditelnost === 'pratele' ? 'Přátelé' : 'Všichni přihlášení uživatelé'} na mapě uvidí
+              název, autora, termín, polohu a druhy ptáků. Poznámky zůstanou soukromé.
+            </span>
+          )}
         </Popisek>
 
         {sharingEnabled && (
