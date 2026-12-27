@@ -90,7 +90,7 @@ export default function PtakPage() {
       </div>
       <footer className="mt-8 border-t border-line pt-4 text-sm text-muted">
         <strong>Zdroj informací o druzích</strong>
-        <p>Karel Šťastný a Anton Krištín, <cite>Ottův obrazový atlas – Ptáci Česka a Slovenska</cite>.</p>
+        <p>ŠŤASTNÝ, Karel a KRIŠTÍN, Anton. Ptáci Česka a Slovenska: Ottův obrazový atlas : se zvukovými záznamy. Praha: Ottovo nakladatelství, 2021. ISBN 978-80-7451-866-9.</p>
       </footer>
     </article>
   )

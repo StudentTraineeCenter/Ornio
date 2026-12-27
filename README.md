@@ -31,7 +31,9 @@
 
 ## Zdroj informací o ptácích
 
-Při zpracování údajů o jednotlivých druzích jsme vycházeli z knihy *Ottův obrazový atlas – Ptáci Česka a Slovenska* autorů Karla Šťastného a Antona Krištína. Autoři a licence fotografií jsou uvedeni přímo u snímků.
+ŠŤASTNÝ, Karel a KRIŠTÍN, Anton. Ptáci Česka a Slovenska: Ottův obrazový atlas : se zvukovými záznamy. Praha: Ottovo nakladatelství, 2021. ISBN 978-80-7451-866-9.
+
+Autoři a licence fotografií jsou uvedeni přímo u snímků.
 
 ## Lokální spuštění
 
@@ -262,7 +264,9 @@ Po otestování slučte `development` do `master`. Workflow sestaví frontend s 
 
 ## Field guide source
 
-The species profiles draw on *Ottův obrazový atlas – Ptáci Česka a Slovenska* by Karel Šťastný and Anton Krištín. Photo credits and licenses appear alongside each image.
+ŠŤASTNÝ, Karel a KRIŠTÍN, Anton. Ptáci Česka a Slovenska: Ottův obrazový atlas : se zvukovými záznamy. Praha: Ottovo nakladatelství, 2021. ISBN 978-80-7451-866-9.
+
+Photo credits and licenses appear alongside each image.
 
 ## Run locally
 
