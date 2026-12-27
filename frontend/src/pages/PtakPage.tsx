@@ -88,6 +88,10 @@ export default function PtakPage() {
           </div>
         </section>
       </div>
+      <footer className="mt-8 border-t border-line pt-4 text-sm text-muted">
+        <strong>Zdroj informací o druzích</strong>
+        <p>Karel Šťastný a Anton Krištín, <cite>Ottův obrazový atlas – Ptáci Česka a Slovenska</cite>.</p>
+      </footer>
     </article>
   )
 }
